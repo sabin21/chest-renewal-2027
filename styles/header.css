@@ -1,0 +1,52 @@
+/* ---- 원본 variable.css 중 헤더에서 쓰는 값 ---- */
+:root {
+  --color-line-200: #cdd1d5;
+  --color-line-250: #adb8c1;
+  --color-line-300: #8a949e;
+  --color-solid-white: #ffffff;
+  --color-solid-100: #f4f5f6;
+  --color-text-500: #33363d;
+  --color-text-600: #1e2124;
+  --color-text-700: #131416;
+  --color-primary-500: #cd293f;
+}
+
+.app-header {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; 
+  transition: top 0.3s, background-color 0.2s;
+  &.scroll-active{
+    >.header-gnb-bar{
+      background-color: white;
+    }
+  }
+}
+.header-util-bar{
+  width:100%; height: 44px; position: relative;
+  background-color: white; border-bottom: 1px solid var(--color-line-100);
+  >.dummy-menu {
+    position: absolute; top:0; right: 24px; width:393px;
+  }
+}
+.header-gnb-bar{
+  width:100%; height:88px; position: relative; display: flex; align-items: center; justify-content: center;
+  transition: background-color 0.2s;
+  >.block-left{
+    display: flex; position: absolute; top: 22px; left: 32px; gap:24px;
+    >.logo{ 
+      width:160px;
+    }
+    >.btn-branch{
+      width: 104px; 
+    }
+  }
+  >.block-right{
+    display: flex; position: absolute; right: 24px; top: 16px;
+    >.btn-burger{
+      width: 48px; 
+    }
+  }
+  >.dummy-gnb-menu{
+    width:585px; 
+  }
+}
+

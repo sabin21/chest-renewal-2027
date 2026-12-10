@@ -1,0 +1,62 @@
+/* b_home.html 스타일 (네이티브 CSS 중첩 문법) */
+
+html,
+body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: white;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+}
+
+/* 전체 크기 컨테이너 (three.js 캔버스) */
+.container {
+  position: absolute; inset: 0; cursor: grab; touch-action: none;
+  background-color: #F3EEE6;
+  background: linear-gradient(180deg, #F3EEE6 60.81%, #E1D9CC 85.12%, #EAE7E1 100%);
+
+  &.is-hovering { cursor: pointer; }
+  &.is-dragging { cursor: grabbing; }
+
+  & canvas { display: block; }
+  >.donate-panel{
+    position: absolute; bottom: 40px; width: 693px; margin: auto; left: 0; right: 0;
+    filter:drop-shadow(2px 2px 12px rgba(0,0,0,0.1));
+  }
+}
+.content-wrap{
+  width:100%; min-height:100vh;
+}
+
+/* 캐릭터 호버 이름표 (js/b_character.js가 위치를 매 프레임 지정, 이미지 아래 가운데가 머리 위에 오도록) */
+.char-name-tag {
+  position: fixed; left: 0; top: 0; z-index: 10;
+  will-change: transform;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+
+  &.is-on { opacity: 1; }
+}
+
+.content-wrap{
+  width:100%; position: relative; min-height: 100vh;
+  background-color: white; margin-top: 100vh;
+}
+.honor-banner-wrap{
+  width:100%; height:300px; background-color: #523B2F;
+  display: flex; justify-content: center;
+  >.dummy-img{ width: 1474px; }
+}
+.home-links-wrap{
+  width:100%; height:200px; background-color: #ffffff;
+  display: flex; justify-content: center; align-items: center;
+  border-bottom: 1px solid var(--color-line-200);
+  >.dummy-img{ max-width:100%; width: 1418px; }
+}
+.content-block{
+  width:100%; display: flex; justify-content: center;
+  padding: 80px 0 120px 0;
+  >.dummy-content-block{
+    width: 1512px;
+  }
+}
+

@@ -1,0 +1,52 @@
+
+
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard-dynamic-subset.css');
+
+body { 
+  font-family: 'Pretendard','Noto Sans KR', 'Malgun Gothic', 'dotum', sans-serif !important;
+  margin:0; padding:0;
+  background-color: #ecf0f3; 
+}
+
+.draft-home{
+  width: 100%; min-height: 100vh; 
+  display: flex; flex-direction: column; align-items: center;
+  >.container{
+    width:100%; max-width: 1200px; padding: 80px 0 120px 0;
+    >h1{
+      width:100%; font-size: 2.5em; font-weight: 700; margin-bottom: 1em;
+    }
+  }
+}
+.draft-group{
+  width:100%; position: relative; padding: 20px 0;
+  border-top: 1px solid #bfc4c6; margin-bottom:24px;
+  >.sub-title {
+    width:100%; font-size: 1.75em; font-weight:700; margin:16px 0 16px 0;
+  }
+  >.concept-wrap{
+    width:100%; font-size: 1em;
+    >ul{
+      li{ 
+        font-size:1em; font-weight: 500; margin: 8px 0; list-style-type: disc;
+        margin-left:1em;
+      }
+    }
+  }
+  >.links-wrap{
+    width:100%; padding:16px 0;
+    >.row-col2, .row-col3, .row-col4{
+      display: block; width:100%; display: flex; gap:12px;
+    }
+    .draft-link-item{
+      width:100%; padding: 24px 24px; background-color: white;
+      border-radius: 8px; border: 1px solid #999;
+      transition: all 0.2s; max-width: 280px;
+      >h5{ font-size:1.25em; width: 100%; text-align: center;}
+      &:hover{
+        filter:drop-shadow(2px 2px 6px rgba(0,0,0,0.1));
+        border: 1px solid black;
+      }
+    }
+  }
+}

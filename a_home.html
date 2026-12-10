@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사랑의열매 Type-A</title>
+  <link rel="stylesheet" href="js/lib/lenis/lenis.css" />
+  <link rel="stylesheet" href="styles/reset.css" />
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/header.css" />
+  <link rel="stylesheet" href="styles/a_home.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/lib/three/three.module.js",
+      "three/addons/": "./js/lib/three/addons/",
+      "gsap": "./js/lib/gsap/index.js",
+      "gsap/": "./js/lib/gsap/",
+      "lenis": "./js/lib/lenis/lenis.mjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-util-bar">
+      <img src="./img/header_util_right.png" class="dummy-menu">
+    </div>
+    <div class="header-gnb-bar">
+      <span class="block-left">
+        <img src="./img/chest_logo.svg" class="logo">
+        <img src="./img/header_branch.png" class="btn-branch">
+      </span>
+      <img src="./img/header_menu.png" class="dummy-gnb-menu">
+      <span class="block-right">
+        <img src="./img/header_burger_xl.png" class="btn-burger">
+      </span>
+    </div>
+  </header>
+
+  <!-- three.js 캔버스가 들어가는 전체 크기 컨테이너 -->
+  <div class="container" id="container">
+    <img src="./img/type_a/donate_panel.png" class="donate-panel">
+  </div>
+
+  <div class="content-wrap">
+
+    <div class="honor-banner-wrap">
+      <img src="./img/type_a/honor_xl.png" class="dummy-img">
+    </div>
+    <div class="home-links-wrap">
+      <img src="./img/type_a/links_xl.png" class="dummy-img">
+    </div>
+    <div class="content-block">
+      <img src="./img/type_a/content_wrap_xl.png" class="dummy-content-block">
+    </div>
+  </div>
+
+  <script type="module" src="js/a_home.js"></script>
+</body>
+</html>

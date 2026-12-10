@@ -1,0 +1,41 @@
+  :root{
+  /* Text */
+  --color-text-white: #ffffff; 
+  --color-text-50: #e6e8ea; /* → Gray/100 */
+  --color-text-100: #cdd1d5; /* → Gray/200 */
+  --color-text-200: #b1b8be; /* → Gray/300 */
+  --color-text-300: #8a949e; /* → Gray/400 */
+  --color-text-400: #58616a; /* → Gray/600 */
+  --color-text-500: #33363d; /* → Gray/800 */
+  --color-text-600: #1e2124; /* → Gray/900 */
+  --color-text-700: #131416; /* → Gray/950 */
+  --color-text-white: #ffffff; /* → Gray/White */
+
+  /* Line */
+  --color-line-50: #f0f1f2; /* → Gray/75  */
+  --color-line-100: #e6e8ea; /* → Gray/100 */
+  --color-line-150: #d8dfe4; /* → Gray/175 */
+  --color-line-200: #cdd1d5; /* → Gray/200 */
+  --color-line-300: #8a949e; /* → Gray/400 */
+  --color-line-400: #58616a; /* → Gray/600 */
+  --color-line-500: #33363d; /* → Gray/800 */
+
+  /* Solid */
+  --color-solid-50: #fafafa; /* → Gray/25  */
+  --color-solid-100: #f4f5f6; /* → Gray/50  */
+  --color-solid-200: #f0f1f2; /* → Gray/75  */
+  --color-solid-300: #e6e8ea; /* → Gray/100 */
+  --color-solid-400: #cdd1d5; /* → Gray/200 */
+  --color-solid-500: #8a949e; /* → Gray/400 */
+  --color-solid-700: #464c53; /* → Gray/700 */
+  --color-solid-800: #33363d; /* → Gray/800 */
+  --color-solid-900: #131416; /* → Gray/950 */
+  --color-solid-white: #ffffff; /* → Gray/White */
+
+  /* Primary */
+  --color-primary-300: #ff4751;
+  --color-primary-400: #ee243e;
+  --color-primary-500: #cd293f;
+  --color-primary-600: #b22638;
+
+  }
