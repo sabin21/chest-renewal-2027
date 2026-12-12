@@ -1,44 +1,30 @@
 /* c_home: 드래그로 움직이는 무한 카드 그리드 */
 html, body {
-  height: 100%;
-  overflow: hidden;
-  background: #cfdbdc;
+  height: 100%; overflow: hidden; background: #cfdbdc;
 }
 
 .grid-viewport {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
+  position: fixed; inset: 0; overflow: hidden;
+  touch-action: none; user-select: none; cursor: grab;
 
   &.is-dragging {
     cursor: grabbing;
-
     & .card { pointer-events: none; }
   }
 }
 
 .grid {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: relative; width: 100%; height: 100%;
 }
 
 /* 카드: 이미지만 */
 .card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 400px;               /* 비율별 실제 크기는 js에서 지정 */
-  will-change: transform;
-  opacity: 0;
+  position: absolute; top: 0; left: 0;
+  display: block; width: 400px;              
+  will-change: transform; opacity: 0;
   transition: opacity 0.6s ease;
 
   &.is-shown { opacity: 1; }
-
 
   & .card-thumb {
     width: 400px; height: 300px;
@@ -50,14 +36,63 @@ html, body {
   }
 
   & img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    -webkit-user-drag: none;
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; -webkit-user-drag: none;
   }
 
-  /* 호버: 카드 전체를 약간 키움 */
   &:hover { z-index: 1; }
-  &:hover .card-thumb { scale: 1.1; }
+  &:hover .card-thumb { scale: 1.05; }
+}
+
+/*-----------------*/
+
+.notice-wrap{
+  width:100%; height: 74px; position: absolute; overflow: hidden;
+  left:0; bottom:0; z-index: 100; 
+  background-color: white; border-top: 1px solid #686868; 
+  display: flex; align-items: center; justify-content: space-between; 
+  padding: 0 24px 0 0;
+  >.notice-ribbon{
+    width: calc(100% - 170px); overflow: hidden;
+    >.notice-track{
+      --notice-duration: 30s;
+      display: flex; width: max-content;
+      animation: notice-marquee var(--notice-duration) linear infinite;
+      will-change: transform;
+      &:hover{ animation-play-state: paused; }   /* 마우스를 올리면 멈춤 */
+      >.notice-text{ height: 27px; padding-left: 32px; flex-shrink: 0; }
+    }
+  }
+  >.notice-control{
+    width:160px; 
+  }
+}
+
+@keyframes notice-marquee{
+  from{ transform: translate3d(0, 0, 0); }
+  to{ transform: translate3d(-50%, 0, 0); }
+}
+
+@media (max-width: 1024px){
+  .notice-wrap{
+    height: 64px; padding: 0 12px 0 0;
+    >.notice-control{
+      width:160px; 
+    }
+  }
+}
+
+@media (max-width: 640px){
+  .notice-wrap{
+    height: 56px; padding: 0;
+    >.notice-ribbon{
+      width: 100%; overflow: hidden;
+      >.notice-track{
+        >.notice-text{ height: 22px; padding-left: 32px; flex-shrink: 0; }
+      }
+    }
+    >.notice-control{
+      display: none;
+    }
+  }
 }

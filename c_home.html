@@ -5,12 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>사랑의열매 Type-C</title>
   <link rel="stylesheet" href="styles/reset.css" />
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/header.css" />
   <link rel="stylesheet" href="styles/c_home.css" />
 </head>
 <body>
-  <!-- 드래그·휠로 상하좌우 이동하는 무한 카드 그리드 (카드는 js/c_home.js에서 생성) -->
+  <header class="app-header white border">
+    <div class="header-util-bar">
+      <ul class="util-menu">
+        <li class="util-item">
+          <span class="label">나의 기부내역</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+        <li class="util-item">
+          <span class="label">기부상담</span>
+        </li>
+        <li class="util-item">
+          <span class="label">배분신청</span>
+        </li>
+        <li class="util-item">
+          <span class="label">한국어</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+      </ul>
+      
+    </div>
+    <div class="header-gnb-bar">
+      <span class="block-left">
+        <a class="app-logo"></a>
+        <button class="btn-branch">
+          <span class="label">중앙회</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="white"/>
+          </svg>
+        </button>
+      </span>
+      <ul class="gnb-menu" id="gnb-menu">
+        <li class="gnb-menu-item">캠페인</li>
+        <li class="gnb-menu-item">기부</li>
+        <li class="gnb-menu-item">나눔문화 활성화</li>
+        <li class="gnb-menu-item">사랑의열매</li>
+      </ul>
+      <span class="block-right">
+        <button class="btn-burger">
+          <span class="inner"></span>
+        </button>
+      </span>
+    </div>
+  </header>
+
   <div class="grid-viewport" id="gridViewport">
     <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="notice-wrap">
+    <div class="notice-ribbon">
+      <!-- 같은 이미지 2장을 이어 붙여 왼쪽으로 반복 이동 (끊김 없는 띠) -->
+      <div class="notice-track">
+        <img src="./img/type_c/notice_text.png" class="notice-text">
+        <img src="./img/type_c/notice_text.png" class="notice-text" aria-hidden="true">
+      </div>
+    </div>
+    <img src="./img/type_c/notice_control.png" class="notice-control">
   </div>
 
   <script type="module" src="js/c_home.js"></script>

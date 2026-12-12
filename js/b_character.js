@@ -1,272 +1,106 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { FaceExpression } from './faceExpression.js';
+import { gsap } from 'gsap';
 
-// ==========================================================
-// b_home 캐릭터: a_character와 같은 character.glb
-// 뷰포트 아래쪽에 서 있다가, 일정 시간마다 좌우로 걸어서 이동
-// 걷기/대기 자세는 js/main.js(a_character)의 walkPose, idle을 그대로 옮김
-// ==========================================================
+// 다음/이전 버튼으로 지구(earth-wrap)를 60도씩 돌리고 섹션 제목을 바꿈
+// 60도 × 6 = 한 바퀴 → 섹션 6개 (마지막에서 다음을 누르면 같은 방향으로 계속 돌아 처음으로)
+const TITLES = [
+  '열매둥이와 첫만남',
+  '열매둥이 자기소개',
+  '열매둥이의 비밀',
+  '열매둥이 히스토리',
+  '열매둥이 근황',
+  '함께하기',
+];
+const STEP_DEG = 60;         // 한 번에 도는 각도
+const ROTATE_DUR = 1;        // 회전 시간(초)
+const TITLE_DUR = 0.25;      // 제목이 사라지고/나타나는 시간(초)
 
-// ---------- 설정 ----------
-const MODEL_URL = './assets/character.glb';
-const CHAR_Z = 5.0;              // 캐릭터가 서는 깊이 (카드는 z 0, 카메라는 z 11)
-const CHAR_HEIGHT = 0.9;         // 화면 속 캐릭터 키 (월드 단위)
-const BOTTOM_MARGIN = 0.02;      // 뷰포트 아래 끝에서 발까지 띄울 거리 (월드 단위, 바닥 바로 위)
-const LIFT_RATIO = 0.07;         // 캐릭터를 화면 높이 대비 이만큼 더 올림 (0.07 = 7%)
-const SIDE_MARGIN = 1.0;         // 좌우 끝에서 이 거리 안쪽까지만 걸어감
-const IDLE_TIME = [2.5, 4.5];    // 멈춰 서 있는 시간 범위 (초)
-const WALK_SPEED = 1.1;          // 걷는 속도 (월드 단위/초)
-const MIN_STEP = 2.0;            // 한 번에 최소로 걸어가는 거리
-const MAX_STEP = 6.0;            // 한 번에 최대로 걸어가는 거리
-const TURN_SPEED = 8;            // 방향 전환 속도 (rad/초)
-const ENTER_FROM = 1.2;          // 등장할 때 화면 오른쪽 끝에서 이만큼 바깥에서 출발
-const ENTER_TO = 0.35;           // 등장해서 멈출 위치 (오른쪽 걷기 범위의 비율, 0 = 가운데)
-const NAME_TAG_URL = './img/type_a/character_name_tag.png';   // 캐릭터에 호버하면 머리 위에 뜨는 이름표
-const CLICK_URL = './a_character.html';   // 캐릭터를 클릭하면 이동할 페이지
-const NAME_TAG_GAP = 0;          // 머리 꼭대기와 이름표 사이 간격 (px, 음수면 머리와 겹침)
+const earth = document.querySelector('.earth-wrap');
+const titleEl = document.getElementById('section-title');
+const btnNext = document.querySelector('.btn-next');
+const btnPrev = document.querySelector('.btn-prev');
 
-const norm = (s) => s.replace(/[^a-z0-9]/gi, '').toLowerCase();
-const angleTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-const rand = (a, b) => a + Math.random() * (b - a);
-const _q = new THREE.Quaternion();
-const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+let step = 0;                // 누적 단계 (각도 = -step × 60, 음수 = 반시계방향)
+const indexOf = (s) => ((s % TITLES.length) + TITLES.length) % TITLES.length;
 
-export function createCharacter(scene, camera, dom) {
-  const root = new THREE.Group();          // 위치/방향은 root, 크기는 model
-  root.name = 'character';
-  scene.add(root);
-
-  // 캐릭터용 조명 (카드는 조명을 쓰지 않는 셰이더라 영향 없음)
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xd8cfc2, 1.6);
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(2, 4, CHAR_Z + 3);
-  scene.add(hemi, sun);
-
-  let model = null, face = null;
-  const bones = {}, rest = {};
-  let footOffset = 0;
-
-  // ---------- 호버 이름표 ----------
-  // 캐릭터를 감싸는 투명 판정 상자에 마우스가 올라가면 머리 위에 이름표(img)를 보여줌
-  const hit = new THREE.Mesh(
-    new THREE.BoxGeometry(CHAR_HEIGHT * 0.7, CHAR_HEIGHT, CHAR_HEIGHT * 0.7),
-    new THREE.MeshBasicMaterial({ visible: false }),
-  );
-  hit.position.y = CHAR_HEIGHT / 2;
-  root.add(hit);
-  const tag = document.createElement('img');
-  tag.src = NAME_TAG_URL;
-  tag.className = 'char-name-tag';
-  tag.alt = '';
-  document.body.appendChild(tag);
-  const _tagRay = new THREE.Raycaster(), _mouse = new THREE.Vector2();
-  let mouseIn = false, hovering = false, tagRect = null;
-  // 캔버스 위치·크기는 화면 크기가 바뀔 때만 다시 읽음 (매 프레임 읽으면 레이아웃을 다시 계산해서 프레임이 떨림)
-  const readRect = () => { tagRect = (dom || document.body).getBoundingClientRect(); };
-  addEventListener('resize', readRect);
-  addEventListener('scroll', readRect, { passive: true });   // 스크롤하면 캔버스가 위로 올라가므로 다시 읽음
-  addEventListener('pointermove', (e) => {
-    if (!tagRect) readRect();
-    _mouse.set(((e.clientX - tagRect.left) / tagRect.width) * 2 - 1, -((e.clientY - tagRect.top) / tagRect.height) * 2 + 1);
-    mouseIn = true;
-  });
-  document.addEventListener('pointerleave', () => { mouseIn = false; });
-  // 캐릭터 클릭 → a_character.html 이동 (카드 드래그와 구분: 누른 자리에서 거의 안 움직였을 때만)
-  let downX = 0, downY = 0, downOnChar = false;
-  addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; downOnChar = hovering; });
-  addEventListener('pointerup', (e) => {
-    if (downOnChar && hovering && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) location.href = CLICK_URL;
-  });
-  const _head = new THREE.Vector3();
-  function updateTag() {
-    let on = false;
-    if (mouseIn && root.visible) {
-      _tagRay.setFromCamera(_mouse, camera);
-      on = _tagRay.intersectObject(hit, false).length > 0;
-    }
-    if (on !== hovering) {                                                         // 바뀔 때만 클래스·커서 변경
-      hovering = on;
-      tag.classList.toggle('is-on', on);
-      const box = dom?.parentElement;                                              // 커서는 캔버스 컨테이너에 (클래스보다 우선)
-      if (box) box.style.cursor = on ? 'pointer' : '';
-    }
-    if (!hovering) return;                                                         // 보일 때만 위치 갱신
-    if (!tagRect) readRect();
-    // 머리 꼭대기를 화면 좌표로 바꿔 이름표 위치 지정 (걷기 흔들림은 빼고 발 기준 고정 높이로)
-    _head.set(0, CHAR_HEIGHT, 0);
-    root.localToWorld(_head);
-    _head.project(camera);
-    const x = tagRect.left + (_head.x + 1) / 2 * tagRect.width;
-    const y = tagRect.top + (1 - _head.y) / 2 * tagRect.height - NAME_TAG_GAP;
-    tag.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;   // left/top 대신 transform (레이아웃 재계산 없음)
-  }
-
-  const state = {
-    x: 0, yaw: 0, yawTarget: 0,
-    mode: 'hidden',                 // 'hidden' | 'idle' | 'walk'
-    entering: false,                // 오른쪽에서 걸어 들어오는 중
-    pendingEnter: false,            // 모델 로드 전에 enter()가 불린 경우
-    rightEdge: 4,
-    timer: rand(...IDLE_TIME),
-    targetX: 0,
-    phase: 0, t: 0,
-    groundY: 0, minX: -3, maxX: 3,
-  };
-
-  new GLTFLoader().load(MODEL_URL, (gltf) => {
-    model = gltf.scene;
-    model.traverse((o) => {
-      if (o.isMesh) o.frustumCulled = false;
-      if (o.isBone) { bones[norm(o.name)] = o; rest[norm(o.name)] = o.quaternion.clone(); }
-    });
-
-    // 키를 CHAR_HEIGHT에 맞추고, 발바닥이 root 원점에 오도록
-    const box = new THREE.Box3().setFromObject(model);
-    const s = CHAR_HEIGHT / (box.max.y - box.min.y);
-    model.scale.setScalar(s);
-    footOffset = -box.min.y * s;
-    model.position.y = footOffset;
-
-    root.add(model);
-    root.visible = false;
-    face = new FaceExpression(model);
-    layout();
-    if (state.pendingEnter) enter();
-  }, undefined, (err) => console.error('캐릭터를 불러오지 못했어요', err));
-
-  // ---------- 뷰포트 아래 끝 / 좌우 끝 계산 ----------
-  const _ray = new THREE.Raycaster();
-  const _plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -CHAR_Z);   // z = CHAR_Z 평면
-  const _hit = new THREE.Vector3();
-  const _ndc = new THREE.Vector2();
-  function hitAt(nx, ny) {
-    _ray.setFromCamera(_ndc.set(nx, ny), camera);
-    return _ray.ray.intersectPlane(_plane, _hit) ? _hit.clone() : null;
-  }
-
-  // 화면 크기가 바뀔 때마다 호출 (camera.updateProjectionMatrix() 다음에)
-  function layout() {
-    camera.updateMatrixWorld();
-    const bottom = hitAt(0, -1);
-    const left = hitAt(-1, -1), right = hitAt(1, -1);
-    if (!bottom || !left || !right) return;
-    const top = hitAt(0, 1);
-    const viewH = top ? top.y - bottom.y : 0;                // 캐릭터 깊이(CHAR_Z)에서 보이는 화면 높이
-    state.groundY = bottom.y + BOTTOM_MARGIN + viewH * LIFT_RATIO;
-    state.rightEdge = right.x;
-    state.minX = left.x + SIDE_MARGIN;
-    state.maxX = right.x - SIDE_MARGIN;
-    if (state.minX > state.maxX) state.minX = state.maxX = 0;
-    if (state.entering || state.mode === 'hidden') return;   // 등장 중에는 위치를 건드리지 않음
-    state.x = THREE.MathUtils.clamp(state.x, state.minX, state.maxX);
-    state.targetX = THREE.MathUtils.clamp(state.targetX, state.minX, state.maxX);
-  }
-
-  // ---------- 자세 ----------
-  function pose(name, x = 0, y = 0, z = 0) {
-    const k = norm(name), b = bones[k];
-    if (!b) return;
-    b.quaternion.copy(rest[k]);
-    if (x) b.quaternion.multiply(_q.setFromAxisAngle(X, x));
-    if (y) b.quaternion.multiply(_q.setFromAxisAngle(Y, y));
-    if (z) b.quaternion.multiply(_q.setFromAxisAngle(Z, z));
-  }
-
-  function resetPose() {
-    for (const k in bones) if (!k.startsWith('cloak')) bones[k].quaternion.copy(rest[k]);
-  }
-
-  // main.js idle
-  function idlePose(t) {
-    const b = Math.sin(t * 2.2);
-    pose('spine', 0.03 * b);
-    pose('head', 0.04 * Math.sin(t * 1.1), 0, 0.06 * Math.sin(t * 0.9));
-    pose('upper_arm.L', -0.95 + 0.04 * b); pose('upper_arm.R', -0.95 + 0.04 * b);
-    pose('forearm.L', -0.15); pose('forearm.R', -0.15);
-    return 0.004 * (b + 1);                  // 몸이 살짝 들썩이는 높이 (모델 원래 크기 기준)
-  }
-
-  // main.js walkPose
-  function walkPose(w) {
-    const s = Math.sin;
-    pose('leg.L', -0.5 * s(w)); pose('leg.R', 0.5 * s(w));
-    pose('foot.L', 0.25 * Math.max(0, s(w))); pose('foot.R', 0.25 * Math.max(0, -s(w)));
-    pose('upper_arm.L', -0.95, 0, 0.45 * s(w));
-    pose('upper_arm.R', -0.95, 0, 0.45 * s(w));
-    pose('forearm.L', -0.15); pose('forearm.R', -0.15);
-    pose('spine', 0.08, 0.06 * s(w));
-    pose('head', -0.04, 0, 0.05 * s(w));
-    return 0.02 * Math.abs(s(w));
-  }
-
-  // ---------- 행동: 서 있기 → 좌우로 걷기 → 서 있기 ----------
-  function pickTarget() {
-    // 현재 위치에서 MIN_STEP ~ MAX_STEP 만큼, 갈 수 있는 쪽으로
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    const dist = rand(MIN_STEP, MAX_STEP);
-    let tx = state.x + dir * dist;
-    if (tx < state.minX || tx > state.maxX) tx = state.x - dir * dist;   // 막히면 반대쪽
-    return THREE.MathUtils.clamp(tx, state.minX, state.maxX);
-  }
-
-  // 화면 오른쪽 바깥에서 걸어 들어옴
-  function enter() {
-    if (!model) { state.pendingEnter = true; return; }
-    state.pendingEnter = false;
-    state.x = state.rightEdge + ENTER_FROM;
-    state.yaw = state.yawTarget = -Math.PI / 2;           // 처음부터 왼쪽을 보고 걸어옴
-    state.targetX = state.maxX * ENTER_TO;
-    state.mode = 'walk';
-    state.entering = true;
-    root.visible = true;
-  }
-
-  function update(dt) {
-    if (!model || state.mode === 'hidden') return;
-    state.t += dt;
-
-    if (state.mode === 'idle') {
-      state.yawTarget = 0;                                  // 서 있을 때는 정면
-      state.timer -= dt;
-      if (state.timer <= 0) {
-        state.targetX = pickTarget();
-        if (Math.abs(state.targetX - state.x) > 0.3) {
-          state.mode = 'walk';
-          face?.set('default');
-        } else {
-          state.timer = rand(...IDLE_TIME);
-        }
-      }
-    } else {
-      const dx = state.targetX - state.x;
-      state.yawTarget = dx > 0 ? Math.PI / 2 : -Math.PI / 2;   // 진행 방향을 바라봄
-      // 몸을 다 돌린 뒤에 앞으로 나아감
-      const facing = Math.max(0, Math.cos(angleTo(state.yaw, state.yawTarget)));
-      const step = Math.min(Math.abs(dx), WALK_SPEED * facing * dt);
-      state.x += Math.sign(dx) * step;
-      state.phase += dt * 7 * Math.max(0.35, facing);
-      if (Math.abs(state.targetX - state.x) < 0.01) {         // 도착
-        state.mode = 'idle';
-        state.entering = false;
-        state.timer = rand(...IDLE_TIME);
-        // 웃는 표정은 쓰지 않음 (도착해도 기본 표정 유지)
-        // face?.set('happy');
-        // setTimeout(() => face?.set('default'), 1200);
-      }
-    }
-
-    state.yaw += THREE.MathUtils.clamp(angleTo(state.yaw, state.yawTarget), -TURN_SPEED * dt, TURN_SPEED * dt);
-
-    resetPose();
-    const bob = state.mode === 'walk' ? walkPose(state.phase) : idlePose(state.t);
-    root.position.set(state.x, state.groundY, CHAR_Z);
-    root.rotation.y = state.yaw;
-    model.position.y = footOffset + bob * model.scale.y;
-    face.update(dt);
-    root.updateMatrixWorld();
-    updateTag();
-  }
-
-  return { root, update, layout, enter };
+function setTitle(text) {
+  if (!titleEl) return;
+  gsap.killTweensOf(titleEl);
+  gsap.timeline()
+    .to(titleEl, { autoAlpha: 0, y: -10, duration: TITLE_DUR, ease: 'power1.in' })
+    .call(() => { titleEl.textContent = text; })
+    .fromTo(titleEl, { y: 10 }, { autoAlpha: 1, y: 0, duration: TITLE_DUR, ease: 'power1.out' });
 }
+
+// 최초 상태(첫만남)를 벗어나면 타이틀 이미지는 사라지고 캐릭터는 CHAR_SCALE로 작아짐 (첫만남으로 돌아오면 원래대로)
+const titles = document.querySelectorAll('.earth-wrap > .title');
+const charCenter = document.querySelector('.char-center');
+const CHAR_SCALE = 0.5;
+const STATE_DUR = 0.5;
+gsap.set(charCenter, { transformOrigin: '50% 100%' });   // 발 기준으로 줄어 지구 위에 서 있게
+let isHome = true;
+function setHome(home) {
+  if (home === isHome) return;
+  isHome = home;
+  gsap.to(titles, { autoAlpha: home ? 1 : 0, duration: STATE_DUR, ease: 'power1.out', overwrite: true });
+  gsap.to(charCenter, { scale: home ? 1 : CHAR_SCALE, duration: STATE_DUR, ease: 'power2.inOut', overwrite: true });
+}
+
+// 콘텐츠 패널: 처음 상태에서는 모두 숨김, 1~5단계에서는 panel-1~5 중 해당 패널만 보임
+const panels = [...document.querySelectorAll('.content-panel-wrap > img')];
+
+// 화면 폭에 따라 패널 이미지를 바꿈 (창 크기를 바꿔도 따라감)
+//   480 이하: content_wrap_{n}_xs.png / 481~1024: content_wrap_{n}_md.png / 1025 이상: content_wrap_{n}.png
+const MOBILE_VIEW_W = 480;
+const SMALL_VIEW_W = 1024;
+const mobileMQ = matchMedia(`(max-width: ${MOBILE_VIEW_W}px)`);
+const smallMQ = matchMedia(`(max-width: ${SMALL_VIEW_W}px)`);
+const applyPanelSrc = () => {
+  const suffix = mobileMQ.matches ? '_xs' : smallMQ.matches ? '_md' : '';
+  panels.forEach((el, k) => {
+    const src = `./img/character_b/content_wrap_${k + 1}${suffix}.png`;
+    if (el.getAttribute('src') !== src) el.src = src;
+  });
+};
+applyPanelSrc();
+mobileMQ.addEventListener('change', applyPanelSrc);
+smallMQ.addEventListener('change', applyPanelSrc);
+const PANEL_SHIFT = 30;      // 나타날 때 아래에서 올라오는 거리(px)
+function showPanel(i) {      // i: 0이면 모두 숨김, 1~5면 panels[i-1]만 보임
+  panels.forEach((el, k) => {
+    const on = k === i - 1;
+    if (on) gsap.fromTo(el, { autoAlpha: 0, y: PANEL_SHIFT }, { autoAlpha: 1, y: 0, duration: STATE_DUR, delay: STATE_DUR * 0.6, ease: 'power2.out', overwrite: true });
+    else gsap.to(el, { autoAlpha: 0, duration: STATE_DUR * 0.6, ease: 'power1.in', overwrite: true });
+  });
+}
+
+function go(delta) {
+  step += delta;
+  // 연타해도 끊기지 않게 목표 각도로 이어서 돌림 (overwrite로 이전 회전을 대체)
+  gsap.to(earth, { rotation: -step * STEP_DEG, duration: ROTATE_DUR, ease: 'power2.inOut', overwrite: true });
+  setTitle(TITLES[indexOf(step)]);
+  setHome(indexOf(step) === 0);
+  showPanel(indexOf(step));
+}
+
+btnNext?.addEventListener('click', () => go(1));    // 반시계방향 60도
+btnPrev?.addEventListener('click', () => go(-1));   // 시계방향 60도 (되돌리기)
+
+// 마우스 휠: 아래로 = 다음(반시계방향), 위로 = 이전(시계방향)
+// 휠 한 번(트랙패드 관성 포함)에 한 단계만 움직이도록, 휠이 WHEEL_IDLE초 멈출 때까지 잠금
+// 버튼과 같이 끝에서도 같은 방향으로 계속 돔 (함께하기 → 첫만남, 첫만남 → 함께하기)
+const WHEEL_THRESHOLD = 30;  // 이만큼 굴러야 한 단계 이동 (작은 흔들림 무시)
+const WHEEL_IDLE = 0.25;     // 휠이 이 시간(초) 동안 멈추면 다음 입력을 받음
+let wheelSum = 0;
+let wheelLocked = false;
+let wheelIdleCall = null;
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  wheelIdleCall?.kill();
+  wheelIdleCall = gsap.delayedCall(WHEEL_IDLE, () => { wheelLocked = false; wheelSum = 0; });
+  if (wheelLocked) return;
+  wheelSum += e.deltaY;
+  if (Math.abs(wheelSum) < WHEEL_THRESHOLD) return;
+  const dir = Math.sign(wheelSum);
+  wheelLocked = true; wheelSum = 0;
+  go(dir);
+}, { passive: false });

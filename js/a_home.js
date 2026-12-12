@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createCharacter } from './b_character.js';
+import { createCharacter } from './a_char.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import Lenis from 'lenis';

@@ -6,16 +6,10 @@ import { createCityBackdrop } from './cityBackdrop.js';
 import { createClouds, loadCleanTexture } from './clouds.js';
 import { createSky } from './sky.js';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
-import Lenis from 'lenis';
 
-// ---------- 스크롤: Lenis(부드러운 스크롤) + GSAP ScrollTrigger ----------
-// 라이브러리는 로컬 js/lib/gsap (gsap 3.15.1), js/lib/lenis (lenis 1.3.30) 사용
-gsap.registerPlugin(ScrollTrigger);
-const lenis = new Lenis({ autoRaf: false });   // 프레임은 아래 gsap.ticker가 돌림
-lenis.on('scroll', ScrollTrigger.update);        // Lenis 스크롤 위치를 ScrollTrigger에 알림
-gsap.ticker.add((time) => lenis.raf(time * 1000));
-gsap.ticker.lagSmoothing(0);
+// ---------- 섹션 전환 ----------
+// 페이지는 스크롤되지 않음. 섹션(.section)은 화면에 고정(fixed)으로 겹쳐 두고,
+// 휠·키보드·터치 스와이프 한 번에 한 섹션씩 넘기며 섹션 안 콘텐츠가 모션으로 나타나고 사라짐 (아래 '섹션 전환' 참고)
 
 // ---------- 기본 씬 ----------
 const container = document.getElementById('app');
@@ -32,6 +26,32 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf4f1ec);
 
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 50);
+// 화면 폭이 SMALL_ZOOM_W(1024) 이하이면 장면 전체를 SMALL_ZOOM배로 작게 보이게 함 (480 이하도 처음 상태는 같은 크기)
+// (camera.zoom: 카메라 위치·원근은 그대로, 화면에 담기는 범위만 넓어져 가운데 기준으로 축소)
+const SMALL_ZOOM_W = 1024;
+const SMALL_ZOOM = 0.8;
+const MOBILE_VIEW_W = 480;
+const MOBILE_BOX_ZOOM = 0.6;                          // 480 모드 + 상자 메뉴일 때는 더 작게
+const baseViewZoom = () => (innerWidth <= SMALL_ZOOM_W ? SMALL_ZOOM : 1);
+const viewZoomTarget = () => (innerWidth <= MOBILE_VIEW_W && nav.box ? MOBILE_BOX_ZOOM : baseViewZoom());
+const applyViewZoom = () => { camera.zoom = baseViewZoom(); };   // 시작·창 크기 변경 시 바로 맞춤 (상자 메뉴 쪽은 updateViewShift가 부드럽게)
+applyViewZoom();
+camera.updateProjectionMatrix();
+
+// 480 모드(화면 폭 MOBILE_VIEW_W 이하)에서는 이미지를 작은 화면용(*_xs.png)으로 바꿈
+// (img를 <picture>로 감싸면 섹션 직접 자식·CSS(>.chat-hello 등)가 달라지므로 src만 교체)
+const IMG_DIR = './img/character_a/';
+const XS_IMAGES = [
+  ['.chat-hello', 'chat_hello'],
+  ...[1, 2, 3, 4, 5].map((n) => [`.panel-${n}`, `content_wrap_${n}`]),
+].map(([sel, name]) => [document.querySelector(sel), name]).filter(([el]) => el);
+const mobileMQ = matchMedia(`(max-width: ${MOBILE_VIEW_W}px)`);
+const applyXsImages = () => {
+  const suffix = mobileMQ.matches ? '_xs' : '';
+  for (const [el, name] of XS_IMAGES) el.src = `${IMG_DIR}${name}${suffix}.png`;
+};
+applyXsImages();
+mobileMQ.addEventListener('change', applyXsImages);
 // 캐릭터 눈높이(약 0.85)에서 정면에 가깝게 바라봄
 const EYE_Y = 0.85;
 const CAM_HOME = new THREE.Vector3(2.0, EYE_Y, 6.2);      // 처음 카메라 위치 ('처음으로' 메뉴가 여기로 되돌림)
@@ -118,12 +138,13 @@ new GLTFLoader().load('./assets/character.glb', (gltf) => {
   setupArmAim();
 
 
-  document.getElementById('loading').remove();
+  document.getElementById('loading')?.remove();
   if (pendingSection !== null) goSection(pendingSection);   // 불러오는 동안 스크롤한 섹션 반영
   lastInput = performance.now();   // 메뉴 가리키기 대기 시간은 모델이 뜬 시점부터 계산
   status(`본 ${Object.keys(bones).length}개`);
 }, undefined, (err) => {
-  document.getElementById('loading').textContent = '모델을 불러오지 못했어요. 로컬 서버로 열었는지 확인해 주세요.';
+  const loadingEl = document.getElementById('loading');
+  if (loadingEl) loadingEl.textContent = '모델을 불러오지 못했어요. 로컬 서버로 열었는지 확인해 주세요.';
   console.error(err);
 });
 
@@ -488,6 +509,7 @@ function goToBox(box) {
   face?.set('default');
 }
 
+const NAV_MIN_FACING = 0.35;   // 방향을 크게 틀 때도 유지하는 최소 걷기 속도 비율
 const angleTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));   // a→b 최소 회전각
 
 function updateNav(dt) {
@@ -523,8 +545,8 @@ function updateNav(dt) {
     return;
   }
   char.yawTarget = Math.atan2(_d.x, _d.z);
-  // 많이 돌아야 할 때는 천천히 걸음
-  const facing = Math.max(0, Math.cos(angleTo(char.yaw, char.yawTarget)));
+  // 많이 돌아야 할 때는 천천히 걸음 (단, 0까지 떨어지면 돌아서는 동안 제자리에 멈춰 보이므로 최소 속도 유지)
+  const facing = Math.max(NAV_MIN_FACING, Math.cos(angleTo(char.yaw, char.yawTarget)));
   const step = Math.min(dist, nav.speed * facing * dt);
   char.pos.addScaledVector(_d.normalize(), step);
   nav.phase += dt * 7 * Math.max(0.35, facing);
@@ -551,24 +573,95 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 
 // 왼쪽 텍스트 메뉴: 항목 i ↔ 상자 i
 const menuItems = [...document.querySelectorAll('#menu button[data-i]')];
-// 메뉴를 누르면 해당 섹션으로 스크롤 (캐릭터 이동은 섹션 진입 시 아래 ScrollTrigger가 처리)
-//   처음으로 ↔ section-1, 메뉴 i ↔ section-(i+2)
-const SECTIONS = [...Array(6)].map((_, i) => document.querySelector(`.section-${i + 1}`));
-const scrollToSection = (i) => { if (SECTIONS[i]) lenis.scrollTo(SECTIONS[i]); };
-document.getElementById('menuHome').addEventListener('click', () => scrollToSection(0));
+// 섹션: section-0 = 첫 만남(처음 자리), section-1~5 = 메뉴 1~5번 상자 (a_character.html의 section-0 ~ section-5)
+const SECTIONS = [...Array(6)].map((_, i) => document.querySelector(`.section-${i}`)).filter(Boolean);
+const menuHome = document.getElementById('menuHome');
+menuHome.addEventListener('click', () => showSection(0));
+// 현재 메뉴 표시: box가 없으면(처음 자리) 첫 메뉴 '첫 만남'이 active, 있으면 그 상자 메뉴가 active
+// 기본 상태에서도 '첫 만남'이 active (a_character.html에도 class="active"로 지정)
 function setMenu(box) {
-  menuItems.forEach((x) => x.classList.toggle('on', box?.userData.index === +x.dataset.i));
+  menuHome.classList.toggle('active', !box);
+  menuItems.forEach((x) => x.classList.toggle('active', box?.userData.index === +x.dataset.i));
 }
 menuItems.forEach((btn) => {
   const box = boxes[+btn.dataset.i];
   btn.addEventListener('mouseenter', () => setHover(box));
   btn.addEventListener('mouseleave', () => setHover(null));
-  btn.addEventListener('click', () => scrollToSection(+btn.dataset.i + 1));
+  btn.addEventListener('click', () => showSection(+btn.dataset.i + 1));
 });
 
-// ---------- 섹션 진입 → 메뉴 동작 ----------
-// section-1 = 처음으로, section-2~6 = 메뉴 1~5번 상자. 섹션이 화면 가운데를 지나면 그 메뉴처럼 캐릭터가 이동
-let currentSection = 0;    // 처음에는 section-1 (처음 자리)
+// ---------- 섹션 전환 (고정 섹션 + 콘텐츠 모션) ----------
+// 섹션은 모두 화면에 고정되어 겹쳐 있고, 현재 섹션만 .is-active (나머지는 visibility: hidden)
+// 휠 한 번(트랙패드 관성 포함 한 동작) = 한 섹션 이동. 키보드 ↑↓/PageUp/PageDown, 터치 스와이프도 지원
+// 전환 모션: 섹션의 직접 자식 요소들이 순서대로
+//   다음 섹션으로 갈 때: 기존 콘텐츠는 위로 사라지고, 새 콘텐츠는 아래에서 올라옴 (이전 섹션으로 갈 때는 반대)
+// 섹션이 바뀌는 순간 캐릭터도 그 섹션의 상자(또는 처음 자리)로 이동
+const SEC_OUT_DUR = 0.45;      // 기존 콘텐츠가 사라지는 시간(s)
+const SEC_IN_DUR = 0.7;        // 새 콘텐츠가 나타나는 시간(s)
+const SEC_STAGGER = 0.08;      // 콘텐츠 요소 사이 시차(s)
+const SEC_SHIFT = 60;          // 콘텐츠가 위아래로 움직이는 거리(px)
+const WHEEL_THRESHOLD = 30;    // 이만큼(누적 deltaY) 굴려야 섹션이 넘어감
+const WHEEL_IDLE = 0.25;       // 휠이 이 시간(s) 동안 멈춰야 다음 휠 입력을 받음 (트랙패드 관성으로 여러 섹션이 넘어가는 것 방지)
+
+let sectionIndex = 0;
+let sectionTL = null;
+const sectionItems = (el) => [...el.children];
+
+// 처음 상태: section-0만 보이고 나머지는 숨김
+SECTIONS.forEach((el, i) => el.classList.toggle('is-active', i === 0));
+
+function showSection(i) {
+  i = gsap.utils.clamp(0, SECTIONS.length - 1, i);
+  if (i === sectionIndex) return;
+  const dir = i > sectionIndex ? 1 : -1;
+  const from = SECTIONS[sectionIndex], to = SECTIONS[i];
+  sectionIndex = i;
+  goSection(i);                                    // 캐릭터 이동 + 메뉴 active
+
+  sectionTL?.progress(1).kill();                   // 진행 중인 전환은 끝 상태로 정리하고 새 전환 시작
+  SECTIONS.forEach((el) => { if (el !== from && el !== to) el.classList.remove('is-active'); });
+  to.classList.add('is-active');
+  sectionTL = gsap.timeline()
+    .to(sectionItems(from), { y: -SEC_SHIFT * dir, autoAlpha: 0, duration: SEC_OUT_DUR, ease: 'power2.in', stagger: SEC_STAGGER })
+    .add(() => from.classList.remove('is-active'))
+    .fromTo(sectionItems(to), { y: SEC_SHIFT * dir, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: SEC_IN_DUR, ease: 'power3.out', stagger: SEC_STAGGER }, `-=${SEC_OUT_DUR * 0.3}`);
+}
+
+// 휠: 한 동작에 한 섹션. 한 번 넘긴 뒤에는 휠이 WHEEL_IDLE초 동안 멈출 때까지 추가 입력 무시
+let wheelSum = 0, wheelLocked = false, wheelIdleCall = null;
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  wheelIdleCall?.kill();
+  wheelIdleCall = gsap.delayedCall(WHEEL_IDLE, () => { wheelLocked = false; wheelSum = 0; });
+  if (wheelLocked) return;
+  wheelSum += e.deltaY;
+  if (Math.abs(wheelSum) < WHEEL_THRESHOLD) return;
+  showSection(sectionIndex + Math.sign(wheelSum));
+  wheelLocked = true; wheelSum = 0;
+}, { passive: false });
+
+// 키보드
+addEventListener('keydown', (e) => {
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); showSection(sectionIndex + 1); }
+  else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); showSection(sectionIndex - 1); }
+  else if (e.key === 'Home') showSection(0);
+  else if (e.key === 'End') showSection(SECTIONS.length - 1);
+});
+
+// 터치 스와이프 (위로 밀면 다음 섹션). 캔버스 위에서는 카메라 드래그와 겹치므로 세로로 크게 민 경우만
+let touchY = null;
+addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (touchY === null) return;
+  const dy = touchY - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 60) showSection(sectionIndex + Math.sign(dy));
+  touchY = null;
+}, { passive: true });
+
+// ---------- 섹션 → 캐릭터 동작 ----------
+// section-0 = 첫 만남(처음 자리), section-1~5 = 메뉴 1~5번 상자
+let currentSection = 0;    // 처음에는 section-0 (처음 자리)
 let pendingSection = null; // 모델이 아직 안 불러와졌을 때 들어온 섹션
 function goSection(i) {
   if (!model) { pendingSection = i; return; }
@@ -577,21 +670,14 @@ function goSection(i) {
   if (i === 0) { goHome(); status('처음 위치로 돌아가는 중…'); }
   else { const box = boxes[i - 1]; goToBox(box); status(`'${box.userData.name}' 상자로 이동 중…`); }
 }
-SECTIONS.forEach((el, i) => {
-  if (!el) return;
-  ScrollTrigger.create({
-    trigger: el,
-    start: 'top center',       // 섹션 위쪽이 화면 가운데에 닿을 때부터
-    end: 'bottom center',      // 섹션 아래쪽이 화면 가운데를 지날 때까지
-    onToggle: (self) => { if (self.isActive) goSection(i); },
-  });
-});
 
 // ---------- UI ----------
-function status(t) { document.getElementById('status').textContent = t; }
+// #status 요소가 없어도 오류가 나지 않게 (렌더 루프 안에서도 호출되는데, 오류가 나면 three.js 루프가 멈춰 화면 전체가 정지함)
+const statusEl = document.getElementById('status');
+function status(t) { if (statusEl) statusEl.textContent = t; }
 
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth / innerHeight; applyViewZoom(); camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
 
@@ -610,12 +696,35 @@ const CAM_LIMIT = THREE.MathUtils.degToRad(30);
 // 상자 메뉴가 활성화되면 화면(투영)을 오른쪽으로 VIEW_SHIFT만큼 밀어서 캐릭터를 왼쪽에 두고 오른쪽 공간을 비움
 // (카메라 방향은 그대로, 화면만 옆으로 이동하므로 원근이 틀어지지 않음. '처음으로'면 0으로 돌아옴)
 const VIEW_SHIFT = 0.25;                              // 화면 너비 대비 비율 (0.275 = 27.5%, 기존 17.5%에서 10% 더 오른쪽을 비움)
-let viewShift = 0;
+// 화면 폭이 SMALL_VIEW_W 이하이면 상자 메뉴일 때 장면을 왼쪽으로 SMALL_VIEW_SHIFT만큼 더 밈 (처음 상태·첫 만남은 가운데)
+const SMALL_VIEW_W = 1024;
+const SMALL_VIEW_SHIFT = 0.1;                         // 화면 너비 대비 10%
+const baseViewShift = () => (innerWidth <= SMALL_VIEW_W ? SMALL_VIEW_SHIFT : 0);
+let viewShift = 0;                                    // 처음 상태는 가운데
+// 480 모드에서 상자 메뉴일 때는 장면을 화면 높이의 MOBILE_VIEW_SHIFT_Y만큼 위로 올림 (처음 상태는 가운데)
+const MOBILE_VIEW_SHIFT_Y = 0.3;
+// 1024 모드(480 초과 ~ 1024 이하)에서도 상자 메뉴일 때는 장면을 화면 높이의 SMALL_VIEW_SHIFT_Y만큼 위로 올림 (처음 상태는 가운데)
+const SMALL_VIEW_SHIFT_Y = 0.3;
+const viewShiftYTarget = () => {
+  if (innerWidth <= MOBILE_VIEW_W) return nav.box ? MOBILE_VIEW_SHIFT_Y : 0;
+  return nav.box && innerWidth <= SMALL_VIEW_W ? SMALL_VIEW_SHIFT_Y : 0;
+};
+let viewShiftY = 0;                                   // 처음 상태는 가운데
 function updateViewShift(dt) {
-  const want = nav.box ? VIEW_SHIFT : 0;
-  viewShift += (want - viewShift) * (1 - Math.exp(-dt * 2.5));
-  if (Math.abs(viewShift) < 1e-4 && want === 0) { if (camera.view?.enabled) camera.clearViewOffset(); return; }
-  camera.setViewOffset(innerWidth, innerHeight, viewShift * innerWidth, 0, innerWidth, innerHeight);
+  const k = 1 - Math.exp(-dt * 2.5);                  // 창 크기를 바꿔 기준 폭을 넘나들어도 부드럽게 이동
+  const mobile = innerWidth <= MOBILE_VIEW_W;         // 480 모드는 옆이 아니라 위로만 올림
+  const want = nav.box && !mobile ? VIEW_SHIFT + baseViewShift() : 0;
+  const wantY = viewShiftYTarget();
+  const zoomWant = viewZoomTarget();
+  viewShift += (want - viewShift) * k;
+  viewShiftY += (wantY - viewShiftY) * k;
+  camera.zoom += (zoomWant - camera.zoom) * k;
+  if (Math.abs(camera.zoom - zoomWant) < 1e-4) camera.zoom = zoomWant;
+  if (Math.abs(viewShift) < 1e-4 && Math.abs(viewShiftY) < 1e-4 && want === 0 && wantY === 0) {
+    if (camera.view?.enabled) camera.clearViewOffset(); else camera.updateProjectionMatrix();
+    return;
+  }
+  camera.setViewOffset(innerWidth, innerHeight, viewShift * innerWidth, viewShiftY * innerHeight, innerWidth, innerHeight);
 }
 
 function updateCamLimit() {

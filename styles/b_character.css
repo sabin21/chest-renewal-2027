@@ -1,0 +1,169 @@
+/* 한 화면 고정 페이지 (휠은 지구 회전에 씀) → 화면이 .page-wrap min-height(800px)보다 낮아도 스크롤바가 생기지 않게 */
+html, body{
+  overflow: hidden;
+}
+.page-wrap{
+  position: relative; width:100%; height:100vh; min-height:800px; overflow: hidden;
+  background: linear-gradient(180deg, #B8DBDC 20.67%, #C3DEDE 76.92%, #F2FFFF 98.08%);
+}
+
+@keyframes cloud-spin{
+  from{ transform: rotate(0deg); }
+  to{ transform: rotate(-360deg); }
+}
+
+.earth-full-wrap{
+  display: block; position: absolute; width:1920px; height: 1920px; 
+  display: flex; justify-content: center; align-items: center;
+  top:240px; left:50%; transform: translateX(-50%);
+  >.cloud-wrap{
+    display: block; position: absolute; 
+    width:1920px; height: 1920px; 
+    background-repeat: no-repeat; background-position: center center;
+    transform-origin: center center;
+    background-image: url(../img/character_b/cloud.png);
+    animation: cloud-spin 160s linear infinite;   /* 20초에 한 바퀴, 반시계방향 반복 */
+    will-change: transform;
+  }
+  >.earth-wrap{
+    display: block; position: absolute; 
+    width:1920px; height: 1920px;
+    background-repeat: no-repeat; background-position: center center;
+    transform-origin: center center;
+    background-image: url(../img/character_b/earth_full.png);
+    >.char-center{
+      position: absolute; z-index: 10; transform-origin: center bottom;
+      left: calc(50% - 200px); top:-36px;
+    }
+    >.title {
+      position: absolute;
+      &.title-1{
+        width:530px; top: -30px; left:calc(50% - 660px);
+      }
+      &.title-2{
+        width:450px; top: 90px; right:calc(50% - 660px);
+      }
+    }
+  }
+}
+
+@media (max-width: 1024px){
+  .earth-full-wrap{
+    top: 320px;
+    >.cloud-wrap{
+      scale: 1.2;
+    }
+    >.earth-wrap{
+      >.char-center{
+        left: calc(50% - 200px); top:-36px;
+      }
+      >.title {
+        &.title-1{
+          width:400px; top: -200px; left:calc(50% - 400px);
+        }
+        &.title-2{
+          width:320px; top: -90px; right:calc(50% - 380px);
+        }
+      }
+    }
+  }
+}
+@media (max-width: 480px){
+  .earth-full-wrap{
+    top: 200px;
+    >.cloud-wrap{
+      scale: 1;   /* transform은 회전 애니메이션(cloud-spin)이 덮어쓰므로 별도 scale 속성 사용 */
+    }
+    >.earth-wrap{
+      >.char-center{
+        transform: scale(0.6) !important;
+        left: calc(50% - 200px); top:-58px;
+      }
+      >.title {
+        &.title-1{
+          width:320px; top: -70px; left:calc(50% - 160px);
+        }
+        &.title-2{
+          width:280px; top: 420px; right:calc(50% - 140px);
+        }
+      }
+    }    
+  }
+}
+
+.control-bar{
+  width: 340px; position: absolute; margin: auto; left:0; right:0;
+  bottom: 30px; display: flex; flex-direction: column; gap: 12px;
+  >h3{
+    color:white; width:100%; font-size: 28px; text-align: center;
+  }
+  >.btns-row{
+    width:100%; display: flex; justify-content: center; align-items: center;
+    gap: 8px;
+    >.btn {
+      width:48px; height: 48px; border-radius: 50%;
+      background-color: white; display: flex; 
+      justify-content: center; align-items: center;
+    }
+  }
+}
+
+.content-panel-wrap{
+  width:1120px; position: absolute; z-index: 10; overflow: hidden;
+  left: calc(50% - 560px); bottom: calc(50% - 280px); border-radius: 16px;
+  transform-origin: center bottom;
+  display: grid; filter:drop-shadow(3px 3px 12px rgba(0,0,0,0.1));                     /* 패널 5개를 같은 자리에 겹쳐 둠 */
+  >.content-panel{
+    max-width: 100%; border-radius: 16px;
+    grid-area: 1 / 1; 
+    visibility: hidden; opacity: 0;   
+  }
+}
+
+@media (max-width: 1024px) {
+  .content-panel-wrap{
+    bottom:calc(50% - 330px); width: 740px;
+    left: calc(50% - 370px); 
+  }
+}
+
+/* 480 초과 ~ 1024 이하에서만 화면 요소 전체를 줄임 (배경 .page-wrap은 꽉 채운 채로 두고 안쪽 요소만)
+   zoom은 transform과 별개라 GSAP 회전·확대축소, 구름 회전 애니메이션과 부딪히지 않음 */
+@media (480px < width <= 1024px) {
+  .earth-full-wrap,
+  .control-bar,
+  .content-panel-wrap {
+    zoom: 0.8;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-wrap{
+    min-height: 0;   /* 휴대폰 화면(예: 780px)에서는 화면 높이에 딱 맞춤 → 아래가 잘리지 않음 */
+  }
+  .control-bar{
+    bottom: 20px; 
+    >h3{
+      display:none;
+    }
+    >.btns-row{
+      gap: 8px;
+      >.btn {
+        width:32px; height: 32px;
+        background-color: white; display: flex; 
+        justify-content: center; align-items: center;
+        >svg{
+          width:16px; height:16px;
+        }
+      }
+    }
+  }
+  .content-panel-wrap{
+    transform: scale(1); bottom:calc(50% - 280px); width: 340px;
+    left: calc(50% - 170px); border-radius: 12px;
+    >.content-panel{
+      border-radius: 12px;  
+    }
+  }
+}
+

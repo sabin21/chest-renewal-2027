@@ -1,7 +1,7 @@
 /* reset (chest.or.kr reset.css 중 이 페이지에서 쓰는 규칙) */
 
 *, *::after, *::before { box-sizing: border-box; }
-
+html,body{ margin:0; padding:0;}
 div,
 h1,
 button,

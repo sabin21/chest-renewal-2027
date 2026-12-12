@@ -11,42 +11,161 @@
   --color-primary-500: #cd293f;
 }
 
+@import '../fonts/pretendard_gov/pretendard-gov-dynamic-subset.css';
+
+body{
+  font-family: 'Pretendard GOV' !important;
+}
+
 .app-header {
   position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; 
   transition: top 0.3s, background-color 0.2s;
   &.scroll-active{
-    >.header-gnb-bar{
+    background-color: white;
+  }
+  &.white{
       background-color: white;
-    }
+  }
+  &.border {
+    border-bottom: 1px solid #555555;
   }
 }
 .header-util-bar{
   width:100%; height: 44px; position: relative;
-  background-color: white; border-bottom: 1px solid var(--color-line-100);
-  >.dummy-menu {
-    position: absolute; top:0; right: 24px; width:393px;
+  background-color: white; border-bottom: 1px solid rgba(0,0,0,0.1);
+  >.util-menu{
+    display: flex; position: absolute; top:0; right: 24px;
+    height:100%; gap: 24px;
+    >.util-item{
+      height:100%; display: flex; align-items: center;
+      font-size: 15px; font-weight: 500;
+      >svg{margin-left: 4px;}
+    }
   }
 }
 .header-gnb-bar{
-  width:100%; height:88px; position: relative; display: flex; align-items: center; justify-content: center;
+  width:100%; height:80px; position: relative; display: flex; align-items: center; justify-content: center;
   transition: background-color 0.2s;
+  /* background-color: white; */
   >.block-left{
-    display: flex; position: absolute; top: 22px; left: 32px; gap:24px;
-    >.logo{ 
-      width:160px;
+    display: flex; position: absolute; top: 10px; left: 24px; gap:24px;
+    align-items: center;
+    >.app-logo{
+      display: block; width:160px; height: 60px; background-size: contain;
+      background-repeat: no-repeat; background-position: center;
+      background-image: url(../img/chest_logo.svg);
     }
     >.btn-branch{
-      width: 104px; 
+      width: 104px; height:44px; display: flex; justify-content: space-between; align-items: center;
+      background-color: #1e2124; color:white; border:none;
+      padding: 0 20px;
+      border-radius: 30px; font-size:15px; font-weight: 700;
+    }
+  }
+  >.gnb-menu{
+    display: flex; justify-content: center; align-items: center;
+    gap: 48px; font-size:21px; font-weight: 700; letter-spacing: -0.02em;
+    >.gnb-menu-item{
+      display: flex; align-items: center; height:64px;
+      color:#212222;
     }
   }
   >.block-right{
-    display: flex; position: absolute; right: 24px; top: 16px;
+    display: flex; position: absolute; right: 24px; top: 14px;
     >.btn-burger{
-      width: 48px; 
+      width: 48px; height: 48px; display: flex; justify-content: center;
+      align-items: center; background-color: transparent; border:none;
+      >.inner{
+        display: block; width: 48px; height: 48px; background-size: contain;
+        background-position: center; background-repeat: no-repeat;
+        background-image: url(../img/header_burger_xl.png);
+      } 
     }
   }
-  >.dummy-gnb-menu{
-    width:585px; 
+}
+
+.app-header.transperent{
+  /* all로 두면 transform/top까지 transition이 걸려 GSAP 헤더 숨김/표시 모션과 충돌(버벅임) → 색 관련 속성만 */
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  >.header-util-bar{
+    background-color: transparent; border-bottom: 1px solid rgba(255,255,255,0.2);
+    >.util-menu{
+      color: white;
+      >.util-item{
+        height:100%; display: flex; align-items: center;
+        font-size: 15px; font-weight: 500;
+        >svg{
+          >path{
+            fill:white;
+          }
+          
+        }
+      }
+    }
+  }
+  >.header-gnb-bar{
+    >.block-left{
+      >.app-logo{
+        background-image: url(../img/chest_logo_white.svg);
+      }
+      >.btn-branch{
+        background-color: white; color:#1e2124;
+        >svg{
+          >path{ fill: #4e4e4e}
+        }
+      }
+    }
+    >.gnb-menu{
+      >.gnb-menu-item{
+        color:white;
+      }
+    }
+    >.block-right{
+      >.btn-burger{
+        >.inner{
+          background-image: url(../img/header_burger_xl_white.png);
+        } 
+      }
+    }
+  }
+  &::after{
+    content:""; display: block; position: absolute; top:0; left:0;
+    width: 100%; height: 140px; z-index: -1;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 35%, rgba(0, 0, 0, 0) 100%);
+  }
+}
+
+@media (max-width: 1024px) {
+  .header-util-bar{
+    display: none;
+  }
+  #gnb-menu { display: none;}
+  .header-gnb-bar{
+    height:60px;
+    >.block-left{
+      top: 0px; left: 16px; gap:16px;
+      >.app-logo{
+        width:120px; height: 60px;
+      }
+      >.btn-branch{
+        width: 80px; height:36px;
+        padding: 0 16px; font-size:14px; 
+      }
+    }
+    >.block-right{
+      right: 12px; top: 8px;
+      >.btn-burger{
+        width: 40px; height: 40px;
+        >.inner{
+          width: 40px; height: 40px;
+        } 
+      }
+    }
+  }
+}
+@media (max-width: 480px) {
+  .app-header{
+    padding-top: 32px;
   }
 }
 

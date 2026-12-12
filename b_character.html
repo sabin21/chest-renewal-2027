@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>열매둥이 소개 Type-B</title>
+  <link rel="stylesheet" href="js/lib/lenis/lenis.css" />
+  <link rel="stylesheet" href="styles/reset.css" />
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/header.css" />
+  <link rel="stylesheet" href="styles/b_character.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "./js/lib/gsap/index.js",
+      "gsap/": "./js/lib/gsap/",
+      "lenis": "./js/lib/lenis/lenis.mjs"
+    }
+  }
+  </script>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="header-util-bar">
+      <ul class="util-menu">
+        <li class="util-item">
+          <span class="label">나의 기부내역</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+        <li class="util-item">
+          <span class="label">기부상담</span>
+        </li>
+        <li class="util-item">
+          <span class="label">배분신청</span>
+        </li>
+        <li class="util-item">
+          <span class="label">한국어</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+      </ul>
+      
+    </div>
+    <div class="header-gnb-bar">
+      <span class="block-left">
+        <a class="app-logo"></a>
+        <button class="btn-branch">
+          <span class="label">중앙회</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="white"/>
+          </svg>
+        </button>
+      </span>
+      <ul class="gnb-menu" id="gnb-menu">
+        <li class="gnb-menu-item">캠페인</li>
+        <li class="gnb-menu-item">기부</li>
+        <li class="gnb-menu-item">나눔문화 활성화</li>
+        <li class="gnb-menu-item">사랑의열매</li>
+      </ul>
+      <span class="block-right">
+        <button class="btn-burger">
+          <span class="inner"></span>
+        </button>
+      </span>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <span class="earth-full-wrap">
+      <span class="cloud-wrap"></span>
+      <span class="earth-wrap">
+        <img src="./img/character_b/title_1.png" class="title title-1">
+        <img src="./img/character_b/title_2.png" class="title title-2">
+        <img src="./img/character_b/char_0.png" class="char-center">
+      </span>
+    </span>
+    <div class="control-bar">
+      <h3 id="section-title">열매둥이와 첫만남</h3>
+      <div class="btns-row">
+        <button class="btn btn-prev">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 18L5 10L13 2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#5DB55A"/>
+          </svg>
+        </button>
+        <button class="btn btn-next">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 18L15 10L7 2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#5DB55A"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="content-panel-wrap">
+      <img src="./img/character_b/content_wrap_1.png" class="content-panel panel-1">
+      <img src="./img/character_b/content_wrap_2.png" class="content-panel panel-2">
+      <img src="./img/character_b/content_wrap_3.png" class="content-panel panel-3">
+      <img src="./img/character_b/content_wrap_4.png" class="content-panel panel-4">
+      <img src="./img/character_b/content_wrap_5.png" class="content-panel panel-5">
+    </div>
+  </div>
+
+  <script type="module" src="./js/b_character.js"></script>
+</body>
+</html>

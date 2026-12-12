@@ -12,13 +12,18 @@ const SHAPES = [
   { name: '1x1', w: 400, h: 400 },
   { name: 'donate', w: 360, h: 480 },   // donate_panel.png (702×936, 3:4), 3x4 카드와 같은 크기
 ];
+// 화면 폭에 따라 카드 크기와 카드 사이 간격(GAP_X/GAP_Y)을 같은 비율로 줄임
+//   1024px 이하: 30% 줄임 (0.7, 480px 이하도 같은 크기)
+// 페이지를 열 때 한 번만 판단 (창 크기를 바꾼 뒤엔 새로고침해야 반영)
+const CARD_SCALE = innerWidth <= 1024 ? 0.7 : 1;
+for (const s of SHAPES) { s.w = Math.round(s.w * CARD_SCALE); s.h = Math.round(s.h * CARD_SCALE); }
 // true: 3x4 카드만 사용 (기부 카드 1장은 그대로 가운데), false: 여러 비율 섞어서 사용
 const ONLY_3x4 = true;
 const USED_SHAPES = ONLY_3x4 ? SHAPES.filter((s) => s.name === '3x4') : SHAPES;
 const CARD_W = Math.max(...USED_SHAPES.map((s) => s.w));   // 한 칸 크기 = 쓰는 카드 중 가장 큰 카드 기준
 const CARD_H = Math.max(...USED_SHAPES.map((s) => s.h));
-const GAP_X = 60;              // 카드 사이 가로 간격
-const GAP_Y = 50;              // 카드 사이 세로 간격
+const GAP_X = Math.round(60 * CARD_SCALE);   // 카드 사이 가로 간격 (기본 60px, 화면 폭에 따라 줄어듦)
+const GAP_Y = Math.round(50 * CARD_SCALE);   // 카드 사이 세로 간격 (기본 50px, 화면 폭에 따라 줄어듦)
 const STAGGER = 0.35;          // 홀수 열을 아래로 내리는 정도 (한 칸 높이 대비)
 const COLS = 8;                // 반복되는 한 묶음의 열·행 수 (화면보다 크게)
 const ROWS = 4;                // 총 카드 수 = COLS × ROWS = 32

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0 minimum-scale=1.0, maximum-scale=1.0 " />
+  <title>사랑의열매 Type-B</title>
+  <link rel="stylesheet" href="js/lib/lenis/lenis.css" />
+  <link rel="stylesheet" href="styles/reset.css" />
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/header.css" />
+  <link rel="stylesheet" href="styles/b_home.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "./js/lib/gsap/index.js",
+      "gsap/": "./js/lib/gsap/",
+      "lenis": "./js/lib/lenis/lenis.mjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="app-header transperent">
+    <div class="header-util-bar">
+      <ul class="util-menu">
+        <li class="util-item">
+          <span class="label">나의 기부내역</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+        <li class="util-item">
+          <span class="label">기부상담</span>
+        </li>
+        <li class="util-item">
+          <span class="label">배분신청</span>
+        </li>
+        <li class="util-item">
+          <span class="label">한국어</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+      </ul>
+      
+    </div>
+    <div class="header-gnb-bar">
+      <span class="block-left">
+        <a class="app-logo"></a>
+        <button class="btn-branch">
+          <span class="label">중앙회</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="white"/>
+          </svg>
+        </button>
+      </span>
+      <ul class="gnb-menu" id="gnb-menu">
+        <li class="gnb-menu-item">캠페인</li>
+        <li class="gnb-menu-item">기부</li>
+        <li class="gnb-menu-item">나눔문화 활성화</li>
+        <li class="gnb-menu-item">사랑의열매</li>
+      </ul>
+      <span class="block-right">
+        <button class="btn-burger">
+          <span class="inner"></span>
+        </button>
+      </span>
+    </div>
+  </header>
+  <div class="page-wrap">
+    <div class="intro-wrap">
+      <div class="intro-copy-wrap">
+        <span class="copy-row">
+          <img src="./img/type_b/intro_copy_1.png" class="copy-img">
+        </span>
+        <span class="copy-row">
+          <img src="./img/type_b/intro_copy_2.png" class="copy-img">
+        </span>
+      </div>
+      <span class="intro-cut cut-1"></span>
+      <span class="intro-cut cut-2"></span>
+      <span class="intro-cut cut-3"></span>
+      <span class="intro-cut cut-4"></span>
+      <span class="intro-cut cut-center"></span>
+      <div class="hero-carousel-wrap">
+        <div class="hero-slide" id="hero-slide-1">
+          <div class="slide-title">
+            <img src="./img/type_b/hero_title_1.png" class="dummy-img">
+          </div>
+        </div>
+        <div class="hero-slide" id="hero-slide-2">
+          <div class="slide-title">
+            <img src="./img/type_b/hero_title_2.png" class="dummy-img">
+          </div>
+        </div>
+        <div class="hero-slide" id="hero-slide-3">
+          <div class="slide-title">
+            <img src="./img/type_b/hero_title_3.png" class="dummy-img">
+          </div>
+        </div>
+        <div class="hero-slide" id="hero-slide-4">
+          <div class="slide-title">
+            <img src="./img/type_b/hero_title_4.png" class="dummy-img">
+          </div>
+        </div>
+        <div class="hero-slide" id="hero-slide-5">
+          <div class="slide-title">
+            <img src="./img/type_b/hero_title_5.png" class="dummy-img">
+          </div>
+        </div>
+      </div>
+      <div class="carousel-control">
+        <button class="btn-pause" aria-label="일시정지">
+          <svg class="icon-pause" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.875 11.7499L15.875 28.2497" stroke-width="2" stroke-linecap="round" stroke="white"/>
+            <path d="M24.125 11.75L24.125 28.2497" stroke-width="2" stroke-linecap="round" stroke="white"/>
+          </svg>
+          <svg class="icon-play" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 12L27 20L15 28Z" stroke-width="2" stroke-linejoin="round" stroke="white"/>
+          </svg>
+        </button>
+        <button class="btn-prev" aria-label="이전 슬라이드">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13.75 19.25L5.5 11L13.75 2.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+          </svg>
+        </button>
+        <button class="btn-next" aria-label="다음 슬라이드">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.875 19.25L15.125 11L6.875 2.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+          </svg>
+        </button>
+        <span class="pagination">
+          <span class="bullet active"></span>
+          <span class="bullet"></span>
+          <span class="bullet"></span>
+          <span class="bullet"></span>
+          <span class="bullet"></span>
+        </span>
+      </div>
+      <div class="donate-panel">
+        <img src="./img/type_b/donate_panel.png">
+      </div>
+    </div>
+    <div class="content-wrap">
+      <img src="./img/type_b/content_block_1.png" class="content-block-1">
+      <section class="section section-1">
+        <img src="./img/type_b/content_title_1.png" class="content-title">
+        <img src="./img/type_b/card_row_1.png" class="card-row-1">
+      </section>
+      <section class="section section-2">
+        <img src="./img/type_b/content_title_2.png" class="content-title">
+        <img src="./img/type_b/card_row_2.png" class="card-row-2">
+      </section>
+    </div>
+  </div>
+
+
+
+
+  <script type="module" src="js/b_home.js"></script>
+</body>
+</html>

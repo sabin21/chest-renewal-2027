@@ -1,0 +1,191 @@
+/* b_home.html 스타일 (네이티브 CSS 중첩 문법) */
+
+html,body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: white;
+}
+body{ overflow-x: hidden; }
+
+/* 헤더: 화면 위에 숨겨 두었다가 인트로 모션이 끝나면 js/b_home.js(introTL)에서 top: 0으로 내림
+   header.css의 top transition은 GSAP 트윈과 충돌하므로 여기서 제외 */
+.app-header{
+  top: -200px;
+  transition: background-color 0.2s;
+  will-change: transform;   /* 스크롤 시 숨김/표시(yPercent)를 GPU 레이어로 */
+}
+
+/* 기본 스크롤바 숨김 (모든 화면 크기) → 대신 js/b_home.js가 만든 .scroll-indicator를 스크롤할 때만 표시 */
+html, body{
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { width: 0; height: 0; display: none; }
+}
+
+/* 모바일 스타일 스크롤바: 화면 위에 겹쳐 떠 있고, 스크롤 중에만 나타났다가 멈추면 사라짐 */
+.scroll-indicator{
+  position: fixed; top: 0; right: 3px; z-index: 1001;
+  width: 5px; border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  pointer-events: none; will-change: transform;
+  opacity: 0; transition: opacity 0.4s;
+  &.is-on { opacity: 1; transition: opacity 0.1s; }
+}
+
+.page-wrap{
+  width:100%; position: relative;
+}
+
+.hero-wrap{
+  width:100%; position: relative; height:100vh; min-height: 800px;
+  overflow: hidden;
+}
+
+.intro-wrap{
+  width:100%; height:1400px; position: absolute; overflow: hidden;
+  top:0; left:0; 
+  background-color: white;
+  /* 스크립트가 시작 상태(copy 아래로, cut scale 0 등)를 잡기 전에 원래 자리로 잠깐 보이는 깜빡임 방지
+     js/b_home.js가 준비되면 visible로 바꿈 */
+  visibility: hidden;
+  >.intro-cut{
+    border-radius: 16px; overflow: hidden; position: absolute;
+    background-size: fixed; background-position: center;
+    background-repeat: no-repeat; display: block;
+    &.cut-1{
+      width:458px; height: 320px;
+      background-image: url(../img/type_b/intro_img_1.png);
+      left:calc(50% - 746px); top: 560px;
+      transform-origin: right bottom;
+    }
+    &.cut-2{
+      width:458px; height: 320px;
+      background-image: url(../img/type_b/intro_img_2.png);
+      right:calc(50% - 746px); top: 400px; 
+      transform-origin: left bottom;
+    }
+    &.cut-3{
+      width:320px; height: 220px;
+      background-image: url(../img/type_b/intro_img_3.png);
+      left:calc(50% - 610px); top: 896px;
+      transform-origin: right top; 
+    }
+    &.cut-4{
+      width:320px; height: 220px;
+      background-image: url(../img/type_b/intro_img_4.png);
+      right:calc(50% - 610px); top: 736px; 
+      transform-origin: left top; 
+    }
+    &.cut-center{
+      width: 546px; height: 680px; background-size: cover;
+      margin: auto; left:0; right:0; top: 400px; z-index: 10;
+      background-image: url(../img/type_b/cover_img.jpg);
+      will-change: transform; backface-visibility: hidden;
+    }
+  }
+  >.intro-copy-wrap{
+    width:100%; max-width: 530px; display: flex; flex-direction: column;
+    position: absolute; top: 180px; margin: auto; left:0; right:0;
+    >.copy-row{
+      display: block; width:100%; height:68px; overflow: hidden; position: relative;
+      >.copy-img {
+        position: absolute; margin: auto; left:0; right:0; max-width: 100%;
+      }
+    }
+  }
+}
+
+/*---------------*/
+
+/* intro-wrap 위에 겹쳐 놓고, cut-center가 작아질 때 js/b_home.js(heroTL)가 display: block으로 바꿈
+   slide는 처음엔 화면 아래(yPercent 100, scale 0.7)에 대기 */
+.hero-carousel-wrap{
+  width:100%; height: 100vh; overflow: hidden;
+  position: absolute; top: 0; left: 0; z-index: 11;
+  display: none;
+}
+.hero-slide{
+  width:100%; height:100vh; position: absolute; top: 0; left: 0;
+  background-size: cover; background-repeat: no-repeat; background-position: center;
+  display: flex; align-items: center; padding: 5%;
+  will-change: transform; backface-visibility: hidden;   /* 큰 배경 이미지 scale/이동을 GPU 레이어로 (매 프레임 다시 그리지 않도록) */
+  &#hero-slide-1{
+    background-image: url(../img/type_b/hero_visual_1.jpg);
+  }
+  &#hero-slide-2{
+    background-image: url(../img/type_b/hero_visual_2.jpg);
+  }
+  &#hero-slide-3{
+    background-image: url(../img/type_b/hero_visual_3.jpg);
+  }
+  &#hero-slide-4{
+    background-image: url(../img/type_b/hero_visual_4.jpg);
+  }
+  &#hero-slide-5{
+    background-image: url(../img/type_b/hero_visual_5.jpg);
+  }
+  >.slide-title{
+    width:800px;
+    >.dummy-img{
+      max-width: 100%;
+    }
+  }
+}
+.carousel-control{
+  position: absolute; z-index: 20; left: 5%; bottom: 5%;
+  display: flex; align-items: center; gap: 8px;
+  >button{ cursor: pointer; }
+  /* 재생 중엔 일시정지 아이콘, 멈추면(.is-paused) 재생 아이콘 */
+  >.btn-pause{
+    >.icon-play{ display: none; }
+    &.is-paused{
+      >.icon-pause{ display: none; }
+      >.icon-play{ display: block; }
+    }
+  }
+  >.pagination{
+    display: flex; align-items: center; gap: 6px;
+    margin-left: 16px;
+    >.bullet{
+      display: block; border-radius: 10px; width: 8px; height: 8px; 
+      background-color: rgba(255,255,255,0.4);
+      cursor: pointer; transition: width 0.3s, background-color 0.3s;
+      &.active {
+        background-color: white; width: 32px;
+      }
+    }
+  }
+}
+.donate-panel {
+  width: 276px; position: absolute; bottom:0; right: 48px;
+  z-index: 15;
+  >img{ max-width: 100%; position: absolute; bottom:0; }
+}
+/*---------------*/
+
+.content-wrap{
+  width:100%; min-height: 100vh; overflow-x: hidden; position: absolute;
+  left:0; top: 100vh; display: flex; justify-content: center; align-items: center;
+  flex-direction: column;
+  >.content-block-1{
+    width: 100%; max-width: 1512px; margin: 100px 0;
+  }
+  >.section {
+    width:100%; display: flex; flex-direction: column; 
+    align-items: center; justify-content: center;
+    height:100vh; max-height: 1000px; padding: 48px 0 80px 0;
+    gap: 48px;
+    &.section-1{
+      background-color: #E9EEF1;
+      >.card-row-1{ width: 2270px; }
+    }
+    &.section-2{
+      background-color: #232526;
+      >.card-row-2{ width: 2722px; }
+    }
+    >.content-title { width: 680px;}
+  }
+}
+
+

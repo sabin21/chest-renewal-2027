@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0 minimum-scale=1.0, maximum-scale=1.0 " />
   <title>사랑의열매 Type-A</title>
   <link rel="stylesheet" href="js/lib/lenis/lenis.css" />
   <link rel="stylesheet" href="styles/reset.css" />
@@ -24,16 +24,48 @@
 <body>
   <header class="app-header">
     <div class="header-util-bar">
-      <img src="./img/header_util_right.png" class="dummy-menu">
+      <ul class="util-menu">
+        <li class="util-item">
+          <span class="label">나의 기부내역</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+        <li class="util-item">
+          <span class="label">기부상담</span>
+        </li>
+        <li class="util-item">
+          <span class="label">배분신청</span>
+        </li>
+        <li class="util-item">
+          <span class="label">한국어</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+      </ul>
+      
     </div>
     <div class="header-gnb-bar">
       <span class="block-left">
-        <img src="./img/chest_logo.svg" class="logo">
-        <img src="./img/header_branch.png" class="btn-branch">
+        <a class="app-logo"></a>
+        <button class="btn-branch">
+          <span class="label">중앙회</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="white"/>
+          </svg>
+        </button>
       </span>
-      <img src="./img/header_menu.png" class="dummy-gnb-menu">
+      <ul class="gnb-menu" id="gnb-menu">
+        <li class="gnb-menu-item">캠페인</li>
+        <li class="gnb-menu-item">기부</li>
+        <li class="gnb-menu-item">나눔문화 활성화</li>
+        <li class="gnb-menu-item">사랑의열매</li>
+      </ul>
       <span class="block-right">
-        <img src="./img/header_burger_xl.png" class="btn-burger">
+        <button class="btn-burger">
+          <span class="inner"></span>
+        </button>
       </span>
     </div>
   </header>
@@ -46,7 +78,7 @@
   <div class="content-wrap">
 
     <div class="honor-banner-wrap">
-      <img src="./img/type_a/honor_xl.png" class="dummy-img">
+      <img src="./img/type_a/honor_xl.png" class="dummy-img" id="honor-banner">
     </div>
     <div class="home-links-wrap">
       <img src="./img/type_a/links_xl.png" class="dummy-img">
