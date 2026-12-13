@@ -169,3 +169,10 @@ body{
   }
 }
 
+/*--------------------------*/
+.app-footer{
+  width:100%; min-width: 1600px; height: 450px; text-align: center;
+  background-repeat: repeat-x; background-position: top center;
+  background-image:url(../img/app_footer_xl_back.png);
+}
+
