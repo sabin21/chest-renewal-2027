@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>열매둥이 소개 Type-C</title>
   <link rel="stylesheet" href="js/lib/lenis/lenis.css" />
+  <link rel="stylesheet" href="styles/reset.css" />
+  <link rel="stylesheet" href="styles/variables.css" />
+  <link rel="stylesheet" href="styles/header.css" />
   <link rel="stylesheet" href="styles/c_character.css" />
   <script type="importmap">
   {
@@ -19,28 +22,75 @@
   </script>
 </head>
 <body>
+  <header class="app-header white">
+    <div class="header-util-bar">
+      <ul class="util-menu">
+        <li class="util-item">
+          <span class="label">나의 기부내역</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+        <li class="util-item">
+          <span class="label">기부상담</span>
+        </li>
+        <li class="util-item">
+          <span class="label">배분신청</span>
+        </li>
+        <li class="util-item">
+          <span class="label">한국어</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="gray"/>
+          </svg>
+        </li>
+      </ul>
+      
+    </div>
+    <div class="header-gnb-bar">
+      <span class="block-left">
+        <a class="app-logo"></a>
+        <button class="btn-branch">
+          <span class="label">중앙회</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5L0 6.72981e-07L8 0L4 5Z" fill="white"/>
+          </svg>
+        </button>
+      </span>
+      <ul class="gnb-menu" id="gnb-menu">
+        <li class="gnb-menu-item">캠페인</li>
+        <li class="gnb-menu-item">기부</li>
+        <li class="gnb-menu-item">나눔문화 활성화</li>
+        <li class="gnb-menu-item">사랑의열매</li>
+      </ul>
+      <span class="block-right">
+        <button class="btn-burger">
+          <span class="inner"></span>
+        </button>
+      </span>
+    </div>
+  </header>
+
   <div id="app"></div>
   <div id="loading">모델 불러오는 중…</div>
 
-
-  <div class="conent-wrap">
+  <div class="content-wrap">
+    <section class="section section-0">
+      <img src="./img/character_c/title_full.png" class="title-full">
+    </section>
     <section class="section section-1">
-
+      <img src="./img/character_c/content_panel_1.png" class="content-panel">
     </section>
     <section class="section section-2">
-      
+      <img src="./img/character_c/content_panel_2.png" class="content-panel">
     </section>
     <section class="section section-3">
-      
+      <img src="./img/character_c/content_panel_3.png" class="content-panel">
     </section>
     <section class="section section-4">
-      
+      <img src="./img/character_c/content_panel_4.png" class="content-panel">
     </section>
     <section class="section section-5">
-      
-    </section>
-    <section class="section section-6">
-      
+      <img src="./img/character_c/content_panel_5.png" class="content-panel">
     </section>
   </div>
 

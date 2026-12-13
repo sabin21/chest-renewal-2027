@@ -610,10 +610,10 @@ const sectionItems = (el) => [...el.children];
 // 처음 상태: section-0만 보이고 나머지는 숨김
 SECTIONS.forEach((el, i) => el.classList.toggle('is-active', i === 0));
 
-function showSection(i) {
+function showSection(i, forceDir) {                // forceDir: 콘텐츠 모션 방향을 직접 지정 (마지막 → 처음으로 넘어갈 때 아래로 넘기는 모션 유지)
   i = gsap.utils.clamp(0, SECTIONS.length - 1, i);
   if (i === sectionIndex) return;
-  const dir = i > sectionIndex ? 1 : -1;
+  const dir = forceDir ?? (i > sectionIndex ? 1 : -1);
   const from = SECTIONS[sectionIndex], to = SECTIONS[i];
   sectionIndex = i;
   goSection(i);                                    // 캐릭터 이동 + 메뉴 active
@@ -637,7 +637,10 @@ addEventListener('wheel', (e) => {
   if (wheelLocked) return;
   wheelSum += e.deltaY;
   if (Math.abs(wheelSum) < WHEEL_THRESHOLD) return;
-  showSection(sectionIndex + Math.sign(wheelSum));
+  const wheelDir = Math.sign(wheelSum);
+  // 마지막(함께하기)에서 아래로 굴리면 처음(첫 만남)으로 돌아감
+  if (wheelDir > 0 && sectionIndex === SECTIONS.length - 1) showSection(0, 1);
+  else showSection(sectionIndex + wheelDir);
   wheelLocked = true; wheelSum = 0;
 }, { passive: false });
 

@@ -62,7 +62,7 @@ html, body {
   >.content-panel{
     position: absolute; width:780px;
     filter:drop-shadow( 6px 6px 12px rgba(0,0,0,0.1));
-    top: 130px; left: calc(50% - 130px);
+    top: calc(50% - 320px); left: calc(50% - 130px);
   }
 }
 
@@ -79,7 +79,7 @@ html, body {
       }
     }
     >.content-panel{
-      left: calc(50% - 380px); top: 150px;
+      left: calc(50% - 390px); top: 180px;
       transform: scale(0.7);
     }
   }
