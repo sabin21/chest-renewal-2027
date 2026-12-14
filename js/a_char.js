@@ -12,9 +12,15 @@ import { FaceExpression } from './faceExpression.js';
 const MODEL_URL = './assets/character.glb';
 const CHAR_Z = 5.0;              // 캐릭터가 서는 깊이 (카드는 z 0, 카메라는 z 11)
 const CHAR_HEIGHT = 0.9;         // 화면 속 캐릭터 키 (월드 단위)
+const SMALL_VIEW_W = 1024;       // 이 폭 이하 = 1024 모드
+const SMALL_CHAR_SCALE = 1.1;    // 1024 모드 캐릭터 크기 배율 (1.1 = 10% 크게)
+const MOBILE_VIEW_W = 480;       // 이 폭 이하 = 480 모드
+const MOBILE_CHAR_SCALE = 0.7;   // 480 모드 캐릭터 크기 (1024 모드 크기 대비, 0.7 = 70%)
+const MOBILE_CHAR_DROP = -0.08;    // 480 모드에서 캐릭터를 내리는 양 (화면 높이 비율, 카드가 내려가는 양과 같게)
 const BOTTOM_MARGIN = 0.02;      // 뷰포트 아래 끝에서 발까지 띄울 거리 (월드 단위, 바닥 바로 위)
 const LIFT_RATIO = 0.07;         // 캐릭터를 화면 높이 대비 이만큼 더 올림 (0.07 = 7%)
 const SIDE_MARGIN = 1.0;         // 좌우 끝에서 이 거리 안쪽까지만 걸어감
+const SIDE_MARGIN_RATIO = 0.15;  // 좌우 여백 최대값 (화면 폭 비율) → 좁은 화면에서는 SIDE_MARGIN 대신 이 값
 const IDLE_TIME = [2.5, 4.5];    // 멈춰 서 있는 시간 범위 (초)
 const WALK_SPEED = 1.1;          // 걷는 속도 (월드 단위/초)
 const MIN_STEP = 2.0;            // 한 번에 최소로 걸어가는 거리
@@ -147,16 +153,26 @@ export function createCharacter(scene, camera, dom) {
 
   // 화면 크기가 바뀔 때마다 호출 (camera.updateProjectionMatrix() 다음에)
   function layout() {
+    // 캐릭터 크기 (발 기준): 1024 모드 SMALL_CHAR_SCALE, 480 모드는 거기에 MOBILE_CHAR_SCALE을 더 곱함
+    root.scale.setScalar((window.innerWidth <= SMALL_VIEW_W ? SMALL_CHAR_SCALE : 1)
+      * (window.innerWidth <= MOBILE_VIEW_W ? MOBILE_CHAR_SCALE : 1));
     camera.updateMatrixWorld();
+    // setViewOffset으로 화면을 옮긴 경우(a_home 1024 모드) 옮기기 전 화면 기준으로 계산 → 캐릭터도 scene과 함께 이동
+    const offset = camera.view && camera.view.enabled;
+    if (offset) { camera.view.enabled = false; camera.updateProjectionMatrix(); }
     const bottom = hitAt(0, -1);
     const left = hitAt(-1, -1), right = hitAt(1, -1);
-    if (!bottom || !left || !right) return;
     const top = hitAt(0, 1);
+    if (offset) { camera.view.enabled = true; camera.updateProjectionMatrix(); }
+    if (!bottom || !left || !right) return;
     const viewH = top ? top.y - bottom.y : 0;                // 캐릭터 깊이(CHAR_Z)에서 보이는 화면 높이
-    state.groundY = bottom.y + BOTTOM_MARGIN + viewH * LIFT_RATIO;
+    state.groundY = bottom.y + BOTTOM_MARGIN + viewH * LIFT_RATIO
+      - (window.innerWidth <= MOBILE_VIEW_W ? viewH * MOBILE_CHAR_DROP : 0);   // 480 모드: 카드와 함께 아래로
     state.rightEdge = right.x;
-    state.minX = left.x + SIDE_MARGIN;
-    state.maxX = right.x - SIDE_MARGIN;
+    // 좌우 여백: 화면이 좁으면(480 모드) 화면 폭 비율로 줄임 → 걸어 다닐 공간 확보
+    const margin = Math.min(SIDE_MARGIN, (right.x - left.x) * SIDE_MARGIN_RATIO);
+    state.minX = left.x + margin;
+    state.maxX = right.x - margin;
     if (state.minX > state.maxX) state.minX = state.maxX = 0;
     if (state.entering || state.mode === 'hidden') return;   // 등장 중에는 위치를 건드리지 않음
     state.x = THREE.MathUtils.clamp(state.x, state.minX, state.maxX);
@@ -203,8 +219,10 @@ export function createCharacter(scene, camera, dom) {
   // ---------- 행동: 서 있기 → 좌우로 걷기 → 서 있기 ----------
   function pickTarget() {
     // 현재 위치에서 MIN_STEP ~ MAX_STEP 만큼, 갈 수 있는 쪽으로
+    // 걸을 수 있는 범위가 좁으면(480 모드) 걷는 거리도 범위에 맞춰 줄임
+    const range = state.maxX - state.minX;
     const dir = Math.random() < 0.5 ? -1 : 1;
-    const dist = rand(MIN_STEP, MAX_STEP);
+    const dist = rand(Math.min(MIN_STEP, range * 0.4), Math.min(MAX_STEP, range * 0.8));
     let tx = state.x + dir * dist;
     if (tx < state.minX || tx > state.maxX) tx = state.x - dir * dist;   // 막히면 반대쪽
     return THREE.MathUtils.clamp(tx, state.minX, state.maxX);
@@ -231,7 +249,7 @@ export function createCharacter(scene, camera, dom) {
       state.timer -= dt;
       if (state.timer <= 0) {
         state.targetX = pickTarget();
-        if (Math.abs(state.targetX - state.x) > 0.3) {
+        if (Math.abs(state.targetX - state.x) > Math.min(0.3, (state.maxX - state.minX) * 0.1)) {
           state.mode = 'walk';
           face?.set('default');
         } else {

@@ -176,3 +176,18 @@ body{
   background-image:url(../img/app_footer_xl_back.png);
 }
 
+@media (max-width: 1024px) {
+  .app-footer{
+    min-width: 600px; height: auto;
+    background-image:url(../img/app_footer_xl_back.png);
+    >img { width: 94%;}
+  }
+}
+
+@media (max-width: 480px) {
+  .app-footer{
+    min-width: 100%; height: auto;
+    >img { width: 100%;}
+  }
+}
+

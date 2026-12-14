@@ -177,18 +177,7 @@ const fragmentShader = /* glsl */ `
 `;
 
 // ---------- 카드 텍스처 (canvas에 PNG + 텍스트를 그려서 사용) ----------
-/* [테스트 텍스트 주석 처리] 임의 문구. 나중에 실제 데이터로 교체
-// [테스트] 임의 문구. 나중에 실제 데이터로 교체
-const CARD_TEXTS = [
-  { label: 'TEST 01', title: '캔버스 텍스트 테스트' },
-  { label: 'TEST 02', title: '휨 효과도 함께 적용돼요' },
-  { label: 'TEST 03', title: '나눔은 사랑입니다' },
-  { label: 'TEST 04', title: '따뜻한 겨울 만들기' },
-  { label: 'TEST 05', title: '함께하는 이웃 사랑' },
-  { label: 'TEST 06', title: '희망 2027 캠페인' },
-  { label: 'TEST 07', title: '작은 손길, 큰 변화' },
-];
-*/
+
 const TEX_SCALE = 2;              // 선명도를 위해 원본의 2배 해상도로 그림
 const TEX_W = 680 * TEX_SCALE;
 const TEX_H = 828 * TEX_SCALE;
@@ -214,34 +203,6 @@ function drawCard(ctx, img /* , { label, title } */) {
   ctx.clearRect(0, 0, TEX_W, TEX_H);
   ctx.drawImage(img, 0, 0, TEX_W, TEX_H);
 
-  /* [테스트 텍스트 주석 처리] 그라데이션·라벨·제목
-  // 위쪽 텍스트가 잘 보이도록 옅은 그라데이션
-  const grad = ctx.createLinearGradient(0, 0, 0, 170 * s);
-  grad.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, TEX_W, 170 * s);
-
-  // 라벨 (알약 모양)
-  ctx.font = `700 ${13 * s}px ${FONT_FAMILY}`;
-  ctx.textBaseline = 'middle';
-  const padX = 10 * s;
-  const pillH = 26 * s;
-  const pillW = ctx.measureText(label).width + padX * 2;
-  const x = 24 * s;
-  const y = 24 * s;
-  ctx.fillStyle = '#e8494e';
-  roundRectPath(ctx, x, y, pillW, pillH, pillH / 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(label, x + padX, y + pillH / 2 + 1 * s);
-
-  // 제목
-  ctx.font = `800 ${30 * s}px ${FONT_FAMILY}`;
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(title, x, y + pillH + 14 * s, TEX_W - x * 2);
-  */
 }
 
 const textureReady = [];
@@ -430,11 +391,25 @@ function updateHover() {
 }
 
 // ---------- 화면 크기 ----------
+const SMALL_SCENE_W = 1024;          // 이 폭 이하 = 1024 모드
+const SMALL_SCENE_SHIFT_Y = 0.1;     // 1024 모드에서 scene을 위로 올리는 양 (화면 높이 비율, 0.1 = 10%)
+const MOBILE_SCENE_W = 480;          // 이 폭 이하 = 480 모드
+const MOBILE_SCENE_ZOOM = 0.9;      // 480 모드 카드 크기 (카메라 줌, 1.15 = 15% 크게)
+const MOBILE_SCENE_DROP_Y = 0;     // 480 모드에서 1024 모드 위치보다 scene을 내리는 양 (화면 높이 비율)
 function resize() {
   const w = container.clientWidth;
   const h = container.clientHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
+  // 1024 모드: 화면에 그려지는 scene 전체를 SMALL_SCENE_SHIFT_Y(화면 높이 비율)만큼 위로 올림
+  //   (setViewOffset으로 보는 영역만 아래로 옮김 → 카메라·물체 위치는 그대로, 레이캐스트도 같은 행렬을 쓰므로 그대로 맞음)
+  // 480 모드: 카드를 MOBILE_SCENE_ZOOM만큼 크게, 위치는 1024 모드보다 MOBILE_SCENE_DROP_Y만큼 아래로
+  const mobile = window.innerWidth <= MOBILE_SCENE_W;
+  camera.zoom = mobile ? MOBILE_SCENE_ZOOM : 1;
+  const shiftY = mobile ? SMALL_SCENE_SHIFT_Y - MOBILE_SCENE_DROP_Y
+    : window.innerWidth <= SMALL_SCENE_W ? SMALL_SCENE_SHIFT_Y : 0;
+  if (shiftY) camera.setViewOffset(w, h, 0, h * shiftY, w, h);
+  else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   character.layout();
 }
@@ -495,3 +470,35 @@ renderer.setAnimationLoop(() => {
 
   renderer.render(scene, camera);
 });
+
+// ---------- 1024 모드(≤1024px): 이미지 src를 _xl → _md로 교체 ----------
+// 대상: #honor-banner (honor_xl/md), .dummy-content-block (content_wrap_xl/md), .app-footer img (app_footer_xl/md)
+const MD_IMAGES = [...document.querySelectorAll('#honor-banner, .dummy-content-block, .app-footer img')]
+  .map((img) => ({ img, base: img.getAttribute('src').replace(/_xl\.png$/, '') }));
+// 480 모드(≤480px)에서는 XS_SELECTOR에 해당하는 이미지만 _xs로 교체 (나머지는 _md 유지)
+const XS_SELECTOR = '#honor-banner, .dummy-content-block, .app-footer img';   // honor_xs.png, home_content_xs.png, app_footer_xs.png
+const XS_SRC = { '.dummy-content-block': './img/type_a/home_content_xs.png' };   // 파일 이름이 {base}_xs.png 규칙과 다른 경우
+const smallMQ = window.matchMedia('(max-width: 1024px)');
+const xsMQ = window.matchMedia('(max-width: 480px)');
+const applyMdImages = () => {
+  MD_IMAGES.forEach(({ img, base }) => {
+    const suffix = xsMQ.matches && img.matches(XS_SELECTOR) ? '_xs' : smallMQ.matches ? '_md' : '_xl';
+    const xsSrc = suffix === '_xs' && Object.entries(XS_SRC).find(([sel]) => img.matches(sel))?.[1];
+    img.src = xsSrc || `${base}${suffix}.png`;
+    // _xs 파일이 아직 없으면(로드 실패) _md로 대신 표시
+    img.onerror = suffix === '_xs' ? () => { img.onerror = null; img.src = `${base}_md.png`; } : null;
+  });
+};
+smallMQ.addEventListener('change', applyMdImages);
+xsMQ.addEventListener('change', applyMdImages);
+applyMdImages();
+
+// ---------- 480 모드(≤480px): .donate-panel을 donate_panel_xs.png로 교체 ----------
+const donatePanel = document.querySelector('.donate-panel');
+if (donatePanel) {
+  const donateBase = donatePanel.getAttribute('src').replace(/\.png$/, '');   // ./img/type_a/donate_panel
+  const mobileMQ = window.matchMedia('(max-width: 480px)');
+  const applyDonateSrc = () => { donatePanel.src = `${donateBase}${mobileMQ.matches ? '_xs' : ''}.png`; };
+  mobileMQ.addEventListener('change', applyDonateSrc);
+  applyDonateSrc();
+}
