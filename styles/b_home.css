@@ -41,7 +41,11 @@ html, body{
   width:100%; position: relative; height:100vh; min-height: 800px;
   overflow: hidden;
 }
-
+@media (max-width: 1024px) {
+  .hero-wrap{
+    height:70vh; min-height: auto;
+  }
+}
 .intro-wrap{
   width:100%; height:1400px; position: absolute; overflow: hidden;
   top:0; left:0; 
@@ -96,10 +100,21 @@ html, body{
   }
 }
 
+@media (max-width: 480px) {
+  .intro-wrap{
+    >.intro-cut{
+      &.cut-center{
+        width: 320px; height: 500px; top: 270px; 
+      }
+    }
+    >.intro-copy-wrap{
+      transform: scale(0.7); top: 100px; 
+    }
+  }
+}
+
 /*---------------*/
 
-/* intro-wrap 위에 겹쳐 놓고, cut-center가 작아질 때 js/b_home.js(heroTL)가 display: block으로 바꿈
-   slide는 처음엔 화면 아래(yPercent 100, scale 0.7)에 대기 */
 .hero-carousel-wrap{
   width:100%; height: 100vh; overflow: hidden;
   position: absolute; top: 0; left: 0; z-index: 11;
@@ -132,6 +147,60 @@ html, body{
     }
   }
 }
+@media (max-width: 1024px) {
+  .hero-slide{
+    align-items: flex-end; padding: 5% 5% 2% 5%;
+    &#hero-slide-1{
+    background-image: url(../img/type_b/hero_visual_1_md.jpg);
+    }
+    &#hero-slide-2{
+      background-image: url(../img/type_b/hero_visual_2_md.jpg);
+    }
+    &#hero-slide-3{
+      background-image: url(../img/type_b/hero_visual_3_md.jpg);
+    }
+    &#hero-slide-4{
+      background-image: url(../img/type_b/hero_visual_4_md.jpg);
+    }
+    &#hero-slide-5{
+      background-image: url(../img/type_b/hero_visual_5_md.jpg);
+    }
+    >.slide-title{
+      width:500px; margin-bottom: 32px;
+      >.dummy-img{
+        max-width: 100%;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-slide{
+    align-items: flex-end; padding: 6%;
+    &#hero-slide-1{
+    background-image: url(../img/type_b/hero_visual_1_xs.jpg);
+    }
+    &#hero-slide-2{
+      background-image: url(../img/type_b/hero_visual_2_xs.jpg);
+    }
+    &#hero-slide-3{
+      background-image: url(../img/type_b/hero_visual_3_xs.jpg);
+    }
+    &#hero-slide-4{
+      background-image: url(../img/type_b/hero_visual_4_xs.jpg);
+    }
+    &#hero-slide-5{
+      background-image: url(../img/type_b/hero_visual_5_xs.jpg);
+    }
+    >.slide-title{
+      width:560px; margin-bottom: 32px;
+      >.dummy-img{
+        max-width: 100%;
+      }
+    }
+  }
+}
+
 .carousel-control{
   position: absolute; z-index: 20; left: 5%; bottom: 5%;
   display: flex; align-items: center; gap: 8px;
@@ -162,6 +231,20 @@ html, body{
   z-index: 15;
   >img{ max-width: 100%; position: absolute; bottom:0; }
 }
+@media (max-width: 1024px) {
+  .carousel-control{
+    left: auto; right: 24px; bottom: 24px;
+  }
+  .donate-panel {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .carousel-control{
+    right: 16px; bottom: 16px;
+    transform: scale(0.7); transform-origin: right bottom;
+  }
+}
 /*---------------*/
 
 .content-wrap{
@@ -185,6 +268,38 @@ html, body{
       >.card-row-2{ width: 2722px; }
     }
     >.content-title { width: 680px;}
+  }
+}
+.content-wrap-md {
+  width:100%; position: absolute; left:0; top: 100vh;
+  padding-top: 16px;
+  display: none;
+  >.content-full-md{
+    max-width: 100%;
+  }
+}
+.content-wrap-xs {
+  width:100%; position: absolute; left:0; top: 100vh;
+  padding-top: 16px;
+  display: none;
+  >.content-full-xs{
+    max-width: 100%;
+  }
+}
+@media (max-width: 1024px) {
+  .content-wrap {
+    display: none;
+  }
+  .content-wrap-md {
+    display: block;
+  }
+}
+@media (max-width: 480px) {
+  .content-wrap-md {
+    display: none;
+  }
+  .content-wrap-xs {
+    display: block;
   }
 }
 
